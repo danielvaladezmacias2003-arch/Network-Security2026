@@ -317,21 +317,21 @@ const QUIZ = [
   {t:'the network name where the AAA server resides'},
   {t:'the specific AAA server name'},
   {t:'the sequence of servers in the AAA server group'},
-  {t:'the interface name.', c:true}
+  {t:'the interface name', c:true}
  ]},
 {id:4, type:'single', q:'What provides both secure segmentation and threat defense in a Secure Data Center solution?',
  options:[
   {t:'Cisco Security Manager software'},
   {t:'AAA server'},
-  {t:'Adaptive Security Appliance.', c:true},
+  {t:'Adaptive Security Appliance', c:true},
   {t:'intrusion prevention system'}
  ]},
 {id:5, type:'multiple', choose:3, q:'What are the three core components of the Cisco Secure Data Center solution? (Choose three.)',
  options:[
   {t:'mesh network'},
-  {t:'secure segmentation.', c:true},
-  {t:'visibility.', c:true},
-  {t:'threat defense.', c:true},
+  {t:'secure segmentation', c:true},
+  {t:'visibility', c:true},
+  {t:'threat defense', c:true},
   {t:'servers'},
   {t:'infrastructure'}
  ]},
@@ -346,7 +346,7 @@ const QUIZ = [
  ]},
 {id:7, type:'single', q:'What is needed to allow specific traffic that is sourced on the outside network of an ASA firewall to reach an internal network?',
  options:[
-  {t:'ACL.', c:true},
+  {t:'ACL', c:true},
   {t:'NAT'},
   {t:'dynamic routing protocols'},
   {t:'outside security zone level 0'}
@@ -361,34 +361,34 @@ const QUIZ = [
 {id:9, type:'multiple', choose:2, q:'Which two tasks are associated with router hardening? (Choose two.)',
  options:[
   {t:'placing the router in a secure room'},
-  {t:'disabling unused ports and interfaces.', c:true},
+  {t:'disabling unused ports and interfaces', c:true},
   {t:'installing the maximum amount of memory possible'},
-  {t:'securing administrative Access.', c:true},
+  {t:'securing administrative Access', c:true},
   {t:'using uninterruptible power supplies'}
  ]},
 {id:10, type:'single', q:'Which threat protection capability is provided by Cisco ESA?',
  options:[
   {t:'web filtering'},
   {t:'cloud access security'},
-  {t:'spam protection.', c:true},
+  {t:'spam protection', c:true},
   {t:'Layer 4 traffic monitoring'}
  ]},
 {id:11, type:'multiple', choose:2, q:'What are two security measures used to protect endpoints in the borderless network? (Choose two.)',
  options:[
-  {t:'Denylisting.', c:true},
+  {t:'Denylisting', c:true},
   {t:'Snort IPS'},
-  {t:'DLP.', c:true},
+  {t:'DLP', c:true},
   {t:'DMZ'},
   {t:'rootkit'}
  ]},
 {id:12, type:'multiple', choose:3, q:'Which three types of traffic are allowed when the authentication port-control auto command has been issued and the client has not yet been authenticated? (Choose three.)',
  options:[
-  {t:'CDP.', c:true},
+  {t:'CDP', c:true},
   {t:'802.1Q'},
   {t:'IPsec'},
   {t:'TACACS+'},
-  {t:'STP.', c:true},
-  {t:'EAPOL.', c:true}
+  {t:'STP', c:true},
+  {t:'EAPOL', c:true}
  ]},
 {id:13, type:'single', q:'Which statement describes a characteristic of the IKE protocol?',
  options:[
@@ -400,16 +400,16 @@ const QUIZ = [
 {id:14, type:'single', q:'Which action do IPsec peers take during the IKE Phase 2 exchange?',
  options:[
   {t:'exchange of DH keys'},
-  {t:'negotiation of IPsec policy.', c:true},
+  {t:'negotiation of IPsec policy', c:true},
   {t:'negotiation of IKE policy sets'},
   {t:'verification of peer identity'}
  ]},
 {id:15, type:'multiple', choose:2, q:'What are two hashing algorithms used with IPsec AH to guarantee authenticity? (Choose two.)',
  options:[
-  {t:'SHA.', c:true},
+  {t:'SHA', c:true},
   {t:'RSA'},
   {t:'DH'},
-  {t:'MD5.', c:true},
+  {t:'MD5', c:true},
   {t:'AES'}
  ]},
 {id:16, type:'single', q:'Which command raises the privilege level of the ping command to 7?',
@@ -417,7 +417,7 @@ const QUIZ = [
   {t:'user exec ping level 7'},
   {t:'authorization exec ping level 7'},
   {t:'accounting exec level 7 ping'},
-  {t:'privilege exec level 7 ping.', c:true}
+  {t:'privilege exec level 7 ping', c:true}
  ]},
 {id:17, type:'single', q:'What is a characteristic of a role-based CLI view of router configuration?',
  options:[
@@ -452,9 +452,9 @@ const QUIZ = [
  ]},
 {id:21, type:'multiple', choose:2, q:'Which two types of hackers are typically classified as grey hat hackers? (Choose two.)',
  options:[
-  {t:'Hacktivists.', c:true},
+  {t:'Hacktivists', c:true},
   {t:'cyber criminals'},
-  {t:'vulnerability brokers.', c:true},
+  {t:'vulnerability brokers', c:true},
   {t:'script kiddies'},
   {t:'state-sponsored hackers'}
  ]},
@@ -470,7 +470,7 @@ const QUIZ = [
   {t:'multicast packet'},
   {t:'ICMP packet'},
   {t:'broadcast packet'},
-  {t:'router-generated packet.', c:true}
+  {t:'router-generated packet', c:true}
  ]},
 {id:24, type:'single', q:'Consider the access list command applied outbound on a router serial interface.\n\naccess-list 100 deny icmp 192.168.10.0 0.0.0.255 any echo reply\n\nWhat is the effect of applying this access list command?',
  options:[
@@ -483,34 +483,34 @@ const QUIZ = [
  options:[
   {t:'ipv6 access-class ENG_ACL in'},
   {t:'ipv6 traffic-filter ENG_ACL out'},
-  {t:'ipv6 traffic-filter ENG_ACL in.', c:true},
+  {t:'ipv6 traffic-filter ENG_ACL in', c:true},
   {t:'ipv6 access-class ENG_ACL out'}
  ]},
 {id:26, type:'single', q:'What technology has a function of using trusted third-party protocols to issue credentials that are accepted as an authoritative identity?',
  options:[
   {t:'digital signatures'},
   {t:'hashing algorithms'},
-  {t:'PKI certificates.', c:true},
+  {t:'PKI certificates', c:true},
   {t:'symmetric keys'}
  ]},
 {id:27, type:'multiple', choose:2, q:'What are two methods to maintain certificate revocation status? (Choose two.)',
  options:[
   {t:'subordinate CA'},
-  {t:'OCSP.', c:true},
+  {t:'OCSP', c:true},
   {t:'DNS'},
   {t:'LDAP'},
-  {t:'CRL.', c:true}
+  {t:'CRL', c:true}
  ]},
 {id:28, type:'single', q:'Which protocol is an IETF standard that defines the PKI digital certificate format?',
  options:[
   {t:'SSL/TLS'},
   {t:'X.500'},
   {t:'LDAP'},
-  {t:'X.509.', c:true}
+  {t:'X.509', c:true}
  ]},
 {id:29, type:'single', q:'A network administrator is configuring DAI on a switch. Which command should be used on the uplink interface that connects to a router?',
  options:[
-  {t:'ip arp inspection trust.', c:true},
+  {t:'ip arp inspection trust', c:true},
   {t:'ip dhcp snooping'},
   {t:'ip arp inspection vlan'},
   {t:'spanning-tree portfast'}
@@ -526,7 +526,7 @@ const QUIZ = [
  options:[
   {t:'so that the switch stops forwarding traffic'},
   {t:'so that legitimate hosts cannot obtain a MAC address'},
-  {t:'so that the attacker can see frames that are destined for other hosts.', c:true},
+  {t:'so that the attacker can see frames that are destined for other hosts', c:true},
   {t:'so that the attacker can execute arbitrary code on the switch'}
  ]},
 {id:32, type:'single', q:'What is the main difference between the implementation of IDS and IPS devices?',
@@ -538,7 +538,7 @@ const QUIZ = [
  ]},
 {id:33, type:'single', q:'Which attack is defined as an attempt to exploit software vulnerabilities that are unknown or undisclosed by the vendor?',
  options:[
-  {t:'zero-day.', c:true},
+  {t:'zero-day', c:true},
   {t:'Trojan horse'},
   {t:'brute-force'},
   {t:'man-in-the-middle'}
@@ -552,19 +552,19 @@ const QUIZ = [
  ]},
 {id:35, type:'multiple', choose:3, q:'What are the three signature levels provided by Snort IPS on the 4000 Series ISR? (Choose three.)',
  options:[
-  {t:'security.', c:true},
+  {t:'security', c:true},
   {t:'drop'},
   {t:'reject'},
-  {t:'connectivity.', c:true},
+  {t:'connectivity', c:true},
   {t:'inspect'},
-  {t:'balanced.', c:true}
+  {t:'balanced', c:true}
  ]},
 {id:36, type:'multiple', choose:3, q:'What are three attributes of IPS signatures? (Choose three.)',
  options:[
-  {t:'action.', c:true},
+  {t:'action', c:true},
   {t:'length'},
-  {t:'trigger.', c:true},
-  {t:'type.', c:true},
+  {t:'trigger', c:true},
+  {t:'type', c:true},
   {t:'depth'},
   {t:'function'}
  ]},
@@ -577,10 +577,10 @@ const QUIZ = [
 {id:38, type:'multiple', choose:2, q:'Which two features are included by both TACACS+ and RADIUS protocols? (Choose two.)',
  options:[
   {t:'SIP support'},
-  {t:'password encryption.', c:true},
+  {t:'password encryption', c:true},
   {t:'802.1X support'},
   {t:'separate authentication and authorization processes'},
-  {t:'utilization of transport layer protocols.', c:true}
+  {t:'utilization of transport layer protocols', c:true}
  ]},
 {id:39, type:'single', q:'What function is provided by the RADIUS protocol?',
  options:[
@@ -592,17 +592,17 @@ const QUIZ = [
 {id:40, type:'multiple', choose:3, q:'What are three characteristics of the RADIUS protocol? (Choose three.)',
  options:[
   {t:'utilizes TCP port 49'},
-  {t:'uses UDP ports for authentication and accounting.', c:true},
-  {t:'supports 802.1X and SIP.', c:true},
+  {t:'uses UDP ports for authentication and accounting', c:true},
+  {t:'supports 802.1X and SIP', c:true},
   {t:'separates the authentication and authorization processes'},
   {t:'encrypts the entire body of the packet'},
-  {t:'is an open RFC standard AAA protocol.', c:true}
+  {t:'is an open RFC standard AAA protocol', c:true}
  ]},
 {id:41, type:'single', q:'Which zone-based policy firewall zone is system-defined and applies to traffic destined for the router or originating from the router?',
  options:[
   {t:'local zone'},
   {t:'inside zone'},
-  {t:'self zone.', c:true},
+  {t:'self zone', c:true},
   {t:'system zone'},
   {t:'outside zone'}
  ]},
@@ -634,19 +634,19 @@ const QUIZ = [
   {t:'ICMP'},
   {t:'UDP'},
   {t:'DHCP'},
-  {t:'TCP.', c:true},
-  {t:'HTTP.', c:true}
+  {t:'TCP', c:true},
+  {t:'HTTP', c:true}
  ]},
 {id:46, type:'single', q:'Which type of firewall is supported by most routers and is the easiest to implement?',
  options:[
   {t:'next generation firewall'},
-  {t:'stateless firewall.', c:true},
+  {t:'stateless firewall', c:true},
   {t:'stateful firewall'},
   {t:'proxy firewall'}
  ]},
 {id:47, type:'single', q:'What network testing tool would an administrator use to assess and validate system configurations against security policies and compliance standards?',
  options:[
-  {t:'Tripwire.', c:true},
+  {t:'Tripwire', c:true},
   {t:'L0phtcrack'},
   {t:'Nessus'},
   {t:'Metasploit'}
@@ -655,12 +655,12 @@ const QUIZ = [
  options:[
   {t:'vulnerability scanning'},
   {t:'network scanning'},
-  {t:'integrity checking.', c:true},
+  {t:'integrity checking', c:true},
   {t:'penetration testing'}
  ]},
 {id:49, type:'single', q:'What network security testing tool has the ability to provide details on the source of suspicious network activity?',
  options:[
-  {t:'SIEM.', c:true},
+  {t:'SIEM', c:true},
   {t:'SuperScan'},
   {t:'Zenmap'},
   {t:'Tripwire'}
@@ -683,13 +683,13 @@ const QUIZ = [
  options:[
   {t:'complexity of the hashing algorithm'},
   {t:'the use of 3DES over AES'},
-  {t:'secrecy of the keys.', c:true},
+  {t:'secrecy of the keys', c:true},
   {t:'secrecy of the algorithm'}
  ]},
 {id:53, type:'single', q:'What is the next step in the establishment of an IPsec VPN after IKE Phase 1 is complete?',
  options:[
   {t:'negotiation of the ISAKMP policy'},
-  {t:'negotiation of the IPsec SA policy.', c:true},
+  {t:'negotiation of the IPsec SA policy', c:true},
   {t:'detection of interesting traffic'},
   {t:'authentication of peers'}
  ]},
@@ -699,7 +699,7 @@ const QUIZ = [
   {t:'RSA'},
   {t:'Diffie-Hellman'},
   {t:'DES'},
-  {t:'AES.', c:true}
+  {t:'AES', c:true}
  ]},
 {id:55, type:'single', q:'After issuing a show run command, an analyst notices the following command:\n\ncrypto ipsec transform-set MYSET esp-aes 256 esp-md5-hmac\n\nWhat is the purpose of this command?',
  options:[
@@ -712,28 +712,28 @@ const QUIZ = [
  options:[
   {t:'RSA'},
   {t:'AES'},
-  {t:'MD5.', c:true},
+  {t:'MD5', c:true},
   {t:'PKI'}
  ]},
 {id:57, type:'multiple', choose:2, q:'A company implements a security policy that ensures that a file sent from the headquarters office to the branch office can only be opened with a predetermined code. This code is changed every day. Which two algorithms can be used to achieve this task? (Choose two.)',
  options:[
   {t:'HMAC'},
   {t:'MD5'},
-  {t:'3DES.', c:true},
+  {t:'3DES', c:true},
   {t:'SHA-1'},
-  {t:'AES.', c:true}
+  {t:'AES', c:true}
  ]},
 {id:58, type:'single', q:'A network technician has been asked to design a virtual private network between two branch routers. Which type of cryptographic key should be used in this scenario?',
  options:[
   {t:'hash key'},
-  {t:'symmetric key.', c:true},
+  {t:'symmetric key', c:true},
   {t:'asymmetric key'},
   {t:'digital signature'}
  ]},
 {id:59, type:'multiple', choose:2, q:'Which two options can limit the information discovered from port scanning? (Choose two.)',
  options:[
-  {t:'intrusion prevention system.', c:true},
-  {t:'firewall.', c:true},
+  {t:'intrusion prevention system', c:true},
+  {t:'firewall', c:true},
   {t:'authentication'},
   {t:'passwords'},
   {t:'encryption'}
@@ -764,31 +764,31 @@ const QUIZ = [
  ]},
 {id:63, type:'multiple', choose:2, q:'ACLs are used primarily to filter traffic. What are two additional uses of ACLs? (Choose two.)',
  options:[
-  {t:'specifying internal hosts for NAT.', c:true},
-  {t:'identifying traffic for QoS.', c:true},
+  {t:'specifying internal hosts for NAT', c:true},
+  {t:'identifying traffic for QoS', c:true},
   {t:'specifying source addresses for authentication'},
   {t:'reorganizing traffic into VLANs'},
   {t:'filtering VTP packets'}
  ]},
 {id:64, type:'multiple', choose:2, q:'What two features are added in SNMPv3 to address the weaknesses of previous versions of SNMP? (Choose two.)',
  options:[
-  {t:'authentication.', c:true},
+  {t:'authentication', c:true},
   {t:'authorization with community string priority'},
   {t:'bulk MIB objects retrieval'},
   {t:'ACL management filtering'},
-  {t:'Encryption.', c:true}
+  {t:'Encryption', c:true}
  ]},
 {id:65, type:'single', q:'What network testing tool is used for password auditing and recovery?',
  options:[
   {t:'Nessus'},
   {t:'Metasploit'},
-  {t:'L0phtcrack.', c:true},
+  {t:'L0phtcrack' c:true},
   {t:'SuperScan'}
  ]},
 {id:66, type:'single', q:'Which type of firewall makes use of a server to connect to destination devices on behalf of clients?',
  options:[
   {t:'packet filtering firewall'},
-  {t:'proxy firewall.', c:true},
+  {t:'proxy firewall', c:true},
   {t:'stateless firewall'},
   {t:'stateful firewall'}
  ]},
@@ -796,7 +796,7 @@ const QUIZ = [
  q:'Refer to the exhibit. What will be displayed in the output of the show running-config object command after the exhibited configuration commands are entered on an ASA 5506-X?',
  options:[
   {t:'host 192.168.1.4'},
-  {t:'range 192.168.1.10 192.168.1.20.', c:true},
+  {t:'range 192.168.1.10 192.168.1.20', c:true},
   {t:'host 192.168.1.3, host 192.168.1.4, and range 192.168.1.10 192.168.1.20'},
   {t:'host 192.168.1.3'},
   {t:'host 192.168.1.3 and host 192.168.1.4'},
@@ -825,7 +825,7 @@ const QUIZ = [
   {t:'availability'},
   {t:'integrity'},
   {t:'scalability'},
-  {t:'confidentiality.', c:true}
+  {t:'confidentiality', c:true}
  ]},
 {id:71, type:'single', q:'The use of 3DES within the IPsec framework is an example of which of the five IPsec building blocks?',
  options:[
@@ -833,11 +833,11 @@ const QUIZ = [
   {t:'nonrepudiation'},
   {t:'integrity'},
   {t:'Diffie-Hellman'},
-  {t:'Confidentiality.', c:true}
+  {t:'Confidentiality', c:true}
  ]},
 {id:72, type:'single', q:'What function is provided by Snort as part of the Security Onion?',
  options:[
-  {t:'to generate network intrusion alerts by the use of rules and signatures.', c:true},
+  {t:'to generate network intrusion alerts by the use of rules and signatures', c:true},
   {t:'to normalize logs from various NSM data logs so they can be represented, stored, and accessed through a common schema'},
   {t:'to display full-packet captures for analysis'},
   {t:'to view pcap transcripts generated by intrusion detection tools'}
@@ -862,7 +862,7 @@ const QUIZ = [
   {t:'automation'},
   {t:'accounting'},
   {t:'authentication'},
-  {t:'authorization.', c:true}
+  {t:'authorization', c:true}
  ]},
 {id:76, type:'single', q:'What is a characteristic of a DMZ zone?',
  options:[
@@ -893,15 +893,15 @@ const QUIZ = [
   {t:'DHCP snooping'},
   {t:'Dynamic ARP Inspection'},
   {t:'IP source guard'},
-  {t:'port security.', c:true}
+  {t:'port security', c:true}
  ]},
 {id:80, type:'multiple', choose:2, q:'What are two examples of DoS attacks? (Choose two.)',
  options:[
   {t:'port scanning'},
   {t:'SQL injection'},
-  {t:'ping of death.', c:true},
+  {t:'ping of death', c:true},
   {t:'phishing'},
-  {t:'buffer overflow.', c:true}
+  {t:'buffer overflow', c:true}
  ]},
 {id:81, type:'single', q:'Which method is used to identify interesting traffic needed to create an IKE phase 1 tunnel?',
  options:[
