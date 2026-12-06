@@ -1613,10 +1613,7 @@ async function translateText(text) {
   }
 }
 // --- EVENTO DE INICIO ---
-document.getElementById('startExam').addEventListener('click', async () => {
-  const btn = document.getElementById('startExam');
-  const originalText = btn.textContent;
-  
+document.getElementById('startExam').addEventListener('click', () => {
   const order = document.querySelector('input[name="order"]:checked').value;
   const count = document.querySelector('input[name="count"]:checked').value;
   const check = document.querySelector('input[name="check"]:checked').value;
@@ -1628,46 +1625,6 @@ document.getElementById('startExam').addEventListener('click', async () => {
   state.translate = wantTranslate;
   state.examQuestions = buildExamQuestions({ order, count });
 
-  if (state.translate) {
-    btn.disabled = true;
-    btn.textContent = 'Preparando traducción... ⏳';
-
-    // 1. Recolectar todo el texto que necesita traducción
-    let itemsToTranslate = [];
-    state.examQuestions.forEach(q => {
-      if (q.type === 'info') return;
-      itemsToTranslate.push({ obj: q, prop: 'q', text: q.q });
-      if (q.options) q.options.forEach(o => itemsToTranslate.push({ obj: o, prop: 't', text: o.t }));
-      if (q.pairs) q.pairs.forEach(p => {
-        itemsToTranslate.push({ obj: p, prop: 'l', text: p.l });
-        itemsToTranslate.push({ obj: p, prop: 'r', text: p.r });
-      });
-      if (q.img && !q.img.startsWith('images/')) {
-        itemsToTranslate.push({ obj: q, prop: 'img', text: q.img });
-      }
-    });
-
-    // 2. Traducir en lotes de 10 para no saturar a Google
-    const total = itemsToTranslate.length;
-    let completed = 0;
-    const batchSize = 10;
-
-    for (let i = 0; i < total; i += batchSize) {
-      const batch = itemsToTranslate.slice(i, i + batchSize);
-      
-      await Promise.all(batch.map(async (item) => {
-        const translated = await translateText(item.text);
-        item.obj[item.prop] = translated;
-      }));
-
-      completed += batch.length;
-      btn.textContent = `Traduciendo... (${completed}/${total}) ⏳`;
-    }
-
-    btn.textContent = originalText;
-    btn.disabled = false;
-  }
-
   state.answers = {};
   state.checked = {};
   state.matchingShuffles = {};
@@ -1675,7 +1632,7 @@ document.getElementById('startExam').addEventListener('click', async () => {
   state.submitted = false;
 
   $config.style.display = 'none';
-  render();
+  render(); // Arranca de inmediato
 });
   
 function showConfig(){
@@ -1690,7 +1647,7 @@ function showConfig(){
 /* ============================================================
    RENDER
    ============================================================ */
-function render(){
+async function render(){
   if(state.submitted){ renderResults(); return; }
   if(!state.examQuestions.length){ showConfig(); return; }
 
@@ -1698,14 +1655,53 @@ function render(){
   $quiz.style.display = 'block';
   $results.style.display = 'none';
   $pager.style.display = 'flex';
-  $quiz.innerHTML = '';
 
   const start = state.page * state.pageSize;
   const end = Math.min(start + state.pageSize, state.examQuestions.length);
+  const pageQuestions = state.examQuestions.slice(start, end);
+
+  // --- LÓGICA DE TRADUCCIÓN POR PÁGINA ---
+  if(state.translate) {
+    const pending = pageQuestions.filter(q => q.type !== 'info' && !q._translated);
+    
+    if(pending.length > 0) {
+      // Mostrar pantalla de carga temporal
+      $quiz.innerHTML = `<div style="text-align:center; padding:50px; font-size:1.2rem; color:var(--accent);">
+        🌎 Traduciendo esta página... ⏳
+      </div>`;
+      $pager.style.display = 'none'; // Ocultar botones mientras traduce
+
+      // Recolectar textos de esta página
+      let items = [];
+      pending.forEach(q => {
+        items.push({ obj: q, prop: 'q', text: q.q });
+        if(q.options) q.options.forEach(o => items.push({ obj: o, prop: 't', text: o.t }));
+        if(q.pairs) q.pairs.forEach(p => {
+          items.push({ obj: p, prop: 'l', text: p.l });
+          items.push({ obj: p, prop: 'r', text: p.r });
+        });
+        if(q.img && !q.img.startsWith('images/')) items.push({ obj: q, prop: 'img', text: q.img });
+      });
+
+      // Traducir rápido
+      await Promise.all(items.map(async item => {
+        item.obj[item.prop] = await translateText(item.text);
+      }));
+
+      pending.forEach(q => q._translated = true); // Marcar como traducidas
+      
+      // Volver a dibujar ahora que ya está traducido
+      render();
+      return;
+    }
+  }
+  // ----------------------------------------
+
+  $quiz.innerHTML = '';
   const frag = document.createDocumentFragment();
 
-  for(let i=start;i<end;i++){
-    frag.appendChild(renderQuestion(state.examQuestions[i]));
+  for(let i=0; i < pageQuestions.length; i++){
+    frag.appendChild(renderQuestion(pageQuestions[i]));
   }
   $quiz.appendChild(frag);
 
@@ -1715,7 +1711,7 @@ function render(){
   updateHeader();
   window.scrollTo({top:0, behavior:'smooth'});
 }
-
+  
 function renderQuestion(q){
   const card = document.createElement('article');
   card.className = 'card';
