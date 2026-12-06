@@ -90,15 +90,17 @@
   }
   .q-text{font-size:1.02rem; line-height:1.45; font-weight:600; white-space:pre-line}
   .hint{color:var(--warn); font-size:.82rem; font-weight:600; margin:4px 0 10px 44px}
-  .exhibit{
-    margin:10px 0 14px; border:1px dashed var(--accent); border-radius:8px;
-    background:#f8fafc; padding:18px 14px; text-align:center; color:var(--muted);
+    .exhibit{
+    margin: 16px 0; 
+    width: 100%;
+    text-align: center;
   }
-  .exhibit .ico{font-size:1.8rem; display:block; margin-bottom:6px}
-  .exhibit b{color:var(--accent)}
-  .exhibit small{color:var(--muted); display:block; margin-top:4px}
-  .exhibit img{max-width:100%; border-radius:8px; margin-top:8px; border:1px solid var(--line); display:block; margin-left:auto; margin-right:auto;}
-
+  .exhibit img{
+    width: 100%; /* Esto obliga a la imagen a abarcar todo el ancho */
+    height: auto;
+    display: block;
+    border-radius: 8px;
+  }
   /* ===== Options ===== */
   .opt{
     display:flex; gap:11px; align-items:flex-start; padding:11px 13px; margin:8px 0;
@@ -1755,23 +1757,17 @@ function renderQuestion(q){
     const img = document.createElement('img');
     img.src = 'images/q' + q.id + '.png';
     img.alt = 'Exhibit pregunta ' + q.id;
-    img.style.display = 'none';
-    img.addEventListener('load', () => { img.style.display = 'block'; });
+    
+    // Si la imagen no existe, muestra un mensaje sutil sin romper el diseño
     img.addEventListener('error', () => {
-      ex.innerHTML = '';
-      const ico = document.createElement('span'); ico.className = 'ico'; ico.textContent = '🖼️';
-      const b = document.createElement('b'); b.textContent = 'Refer to the exhibit';
-      const br = document.createElement('br');
-      const sm = document.createElement('small'); sm.textContent = q.img;
-      ex.append(ico, b, br, sm);
+      ex.innerHTML = `<div style="padding:20px; background:#f8fafc; border:1px solid var(--line); border-radius:8px; color:var(--muted); font-size:0.9rem;">
+        <i>(Falta la imagen: images/q${q.id}.png)</i> <br> ${q.img}
+      </div>`;
     });
-    const title = document.createElement('b'); title.textContent = 'Refer to the exhibit';
-    ex.appendChild(title);
-    ex.appendChild(document.createElement('br'));
+    
     ex.appendChild(img);
     card.appendChild(ex);
   }
-
   if(q.type === 'single') renderSingle(q, card);
   else if(q.type === 'multiple') renderMultiple(q, card);
   else if(q.type === 'matching') renderMatching(q, card);
