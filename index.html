@@ -26,7 +26,49 @@
   .bar{flex:1; height:9px; background:#0b1220; border-radius:99px; overflow:hidden; border:1px solid var(--line)}
   .bar > i{display:block; height:100%; width:0; background:linear-gradient(90deg,#0ea5e9,#22d3ee); transition:width .3s}
   .progress-wrap small{color:var(--muted); white-space:nowrap; font-size:.8rem}
-  main{max-width:900px; margin:22px auto 120px; padding:0 16px}
+
+  /* ===== Config Screen ===== */
+  #configScreen{
+    display:flex; align-items:flex-start; justify-content:center;
+    min-height:calc(100vh - 80px); padding:24px 16px;
+  }
+  .config-box{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:26px; max-width:640px; width:100%;
+    box-shadow:0 12px 40px rgba(0,0,0,.4);
+  }
+  .config-box h2{margin:0 0 6px; font-size:1.35rem}
+  .config-box .sub{color:var(--muted); font-size:.9rem; margin-bottom:20px}
+  .config-box fieldset{
+    border:1px solid var(--line); border-radius:12px; padding:14px 16px;
+    margin:0 0 16px; background:var(--card2);
+  }
+  .config-box legend{
+    font-weight:700; color:var(--accent); font-size:.9rem;
+    padding:0 8px; margin-left:-4px;
+  }
+  .config-box label{
+    display:flex; align-items:center; gap:9px; padding:7px 0;
+    font-size:.92rem; cursor:pointer;
+  }
+  .config-box label:hover{color:var(--accent)}
+  .config-box input[type=radio]{
+    width:17px; height:17px; accent-color:var(--accent); cursor:pointer; flex:0 0 auto;
+  }
+  .config-box input[type=number]{
+    width:74px; padding:6px 8px; border-radius:8px; border:1px solid var(--line);
+    background:#0b1220; color:var(--txt); font-size:.9rem; margin-left:6px;
+  }
+  .config-box input[type=number]:disabled{opacity:.4}
+  #startExam{
+    display:block; width:100%; padding:14px; font-size:1.02rem; margin-top:8px;
+    background:linear-gradient(135deg,#0ea5e9,#6366f1); border:none; color:#fff;
+    border-radius:12px; font-weight:800; cursor:pointer; letter-spacing:.3px;
+  }
+  #startExam:hover{filter:brightness(1.1)}
+
+  /* ===== Quiz ===== */
+  main{max-width:960px; margin:22px auto 120px; padding:0 16px}
   .card{
     background:var(--card); border:1px solid var(--line); border-radius:16px;
     padding:20px; margin-bottom:18px; box-shadow:0 8px 24px rgba(0,0,0,.25);
@@ -38,16 +80,19 @@
     flex:0 0 auto; min-width:34px; height:34px; border-radius:9px; display:grid; place-items:center;
     background:linear-gradient(135deg,#0ea5e9,#6366f1); font-weight:700; font-size:.9rem;
   }
-  .q-text{font-size:1.02rem; line-height:1.45; font-weight:600}
+  .q-text{font-size:1.02rem; line-height:1.45; font-weight:600; white-space:pre-line}
   .hint{color:var(--warn); font-size:.82rem; font-weight:600; margin:4px 0 10px 44px}
   .exhibit{
     margin:10px 0 14px; border:1px dashed #3b82f6; border-radius:12px;
     background:repeating-linear-gradient(45deg,#0b1220,#0b1220 12px,#0e1a2e 12px,#0e1a2e 24px);
-    padding:22px 16px; text-align:center; color:#93c5fd;
+    padding:18px 14px; text-align:center; color:#93c5fd;
   }
   .exhibit .ico{font-size:1.8rem; display:block; margin-bottom:6px}
   .exhibit b{color:#bfdbfe}
   .exhibit small{color:var(--muted); display:block; margin-top:4px}
+  .exhibit img{max-width:100%; border-radius:10px; margin-top:8px; border:1px solid #3b82f6; display:block; margin-left:auto; margin-right:auto;}
+
+  /* ===== Options ===== */
   .opt{
     display:flex; gap:11px; align-items:flex-start; padding:11px 13px; margin:8px 0;
     border:1px solid var(--line); border-radius:11px; background:var(--card2);
@@ -58,19 +103,91 @@
   .opt.sel{border-color:var(--accent); background:#16324a}
   .opt.correct{border-color:var(--ok); background:#0f2e1c}
   .opt.wrong{border-color:var(--bad); background:#3a1414}
-  .opt .tag{margin-left:auto; font-size:.72rem; color:var(--muted); font-weight:700}
-  .match-row{display:grid; grid-template-columns:1fr; gap:8px; margin:10px 0; padding:11px; border:1px solid var(--line); border-radius:11px; background:var(--card2)}
-  .match-row .left{font-weight:600; font-size:.92rem}
-  .match-row select{
-    width:100%; padding:9px 10px; border-radius:9px; border:1px solid var(--line);
-    background:#0b1220; color:var(--txt); font-size:.9rem;
+  .opt input:disabled{cursor:not-allowed}
+
+  /* ===== Matching (drag lines) ===== */
+  .matching-area{
+    position:relative; margin:14px 0; padding:8px 0;
   }
-  .match-row.correct{border-color:var(--ok); background:#0f2e1c}
-  .match-row.wrong{border-color:var(--bad); background:#3a1414}
-  .feedback{margin-top:12px; padding:11px 13px; border-radius:11px; font-size:.9rem; display:none}
-  .feedback.show{display:block}
-  .feedback.ok{background:#0f2e1c; border:1px solid var(--ok); color:#bbf7d0}
-  .feedback.bad{background:#3a1414; border:1px solid var(--bad); color:#fecaca}
+  .match-svg{
+    position:absolute; inset:0; width:100%; height:100%;
+    pointer-events:none; z-index:1; overflow:visible;
+  }
+  .match-line{
+    stroke:#38bdf8; stroke-width:3; fill:none;
+    stroke-linecap:round;
+    filter:drop-shadow(0 0 4px rgba(56,189,248,.5));
+  }
+  .match-line-temp{
+    stroke:var(--warn); stroke-dasharray:6 4;
+    filter:drop-shadow(0 0 6px rgba(245,158,11,.6));
+  }
+  .line-correct{stroke:var(--ok)!important; filter:drop-shadow(0 0 6px rgba(34,197,94,.7))!important}
+  .line-wrong{stroke:var(--bad)!important; filter:drop-shadow(0 0 6px rgba(239,68,68,.7))!important}
+  .line-missing{stroke:var(--bad)!important; stroke-dasharray:5 5; opacity:.55}
+  .match-columns{
+    position:relative; z-index:2;
+    display:grid; grid-template-columns:1fr 1fr; gap:60px;
+  }
+  @media(min-width:900px){ .match-columns{gap:100px} }
+  @media(max-width:600px){ .match-columns{gap:40px} }
+  .match-col{display:flex; flex-direction:column; gap:12px}
+  .match-item{
+    position:relative; display:flex; align-items:center; gap:8px;
+    padding:10px 12px; border-radius:10px; background:var(--card2);
+    border:1px solid var(--line); font-size:.9rem; line-height:1.35;
+    min-height:44px; transition:.15s;
+  }
+  .match-left .match-item{padding-right:24px}
+  .match-right .match-item{padding-left:24px}
+  .match-text{flex:1; word-break:break-word}
+  .anchor{
+    position:absolute; top:50%; transform:translateY(-50%);
+    width:16px; height:16px; border-radius:50%;
+    background:#0b1220; border:2px solid var(--accent);
+    cursor:crosshair; z-index:3; transition:.15s;
+    touch-action:none;
+  }
+  .match-left .anchor{right:-8px}
+  .match-right .anchor{left:-8px}
+  .anchor:hover, .anchor.hover{
+    background:var(--accent);
+    transform:translateY(-50%) scale(1.3);
+    box-shadow:0 0 10px var(--accent);
+  }
+  .anchor.connected{
+    background:var(--ok); border-color:var(--ok);
+    box-shadow:0 0 8px rgba(34,197,94,.6);
+  }
+  .matching-area.checked .anchor{pointer-events:none; cursor:default}
+  @media(max-width:600px){
+    .match-item{font-size:.8rem; padding:8px 9px; min-height:40px}
+    .match-text{font-size:.8rem}
+  }
+
+  /* ===== Check button & feedback ===== */
+  .check-btn{
+    display:block; margin:14px 0 0; padding:11px 20px;
+    background:linear-gradient(135deg,#0ea5e9,#6366f1);
+    border:none; color:#fff; border-radius:10px;
+    font-weight:800; cursor:pointer; font-size:.92rem;
+  }
+  .check-btn:hover{filter:brightness(1.1)}
+  .check-result{
+    display:inline-block; margin-top:12px; padding:9px 16px;
+    border-radius:99px; font-weight:700; font-size:.88rem;
+  }
+  .check-result.ok{background:#14532d; color:#86efac; border:1px solid var(--ok)}
+  .check-result.warn{background:#78350f; color:#fcd34d; border:1px solid var(--warn)}
+  .check-result.bad{background:#7f1d1d; color:#fca5a5; border:1px solid var(--bad)}
+  .check-correct{
+    margin-top:10px; padding:10px 13px;
+    background:#0f2e1c; border:1px solid var(--ok);
+    border-radius:10px; font-size:.88rem; line-height:1.5;
+  }
+  .check-correct b{color:#86efac}
+
+  /* ===== Pager ===== */
   nav.pager{
     position:fixed; bottom:0; left:0; right:0; z-index:60;
     background:rgba(15,23,42,.96); backdrop-filter:blur(8px);
@@ -85,8 +202,10 @@
   button.primary{background:linear-gradient(135deg,#0ea5e9,#6366f1); border:none; color:#fff}
   button.ghost{background:transparent}
   button:disabled{opacity:.4; cursor:not-allowed}
-  .page-info{color:var(--muted); font-size:.85rem; min-width:130px; text-align:center}
-  .results{max-width:900px; margin:22px auto; padding:0 16px}
+  .page-info{color:var(--muted); font-size:.85rem; min-width:160px; text-align:center}
+
+  /* ===== Results ===== */
+  .results{max-width:960px; margin:22px auto; padding:0 16px}
   .score-card{
     text-align:center; padding:34px 22px; border-radius:18px;
     background:linear-gradient(135deg,#1e293b,#0b1220); border:1px solid var(--line);
@@ -106,11 +225,8 @@
   .badge{display:inline-block; font-size:.72rem; padding:2px 8px; border-radius:99px; margin-left:6px; font-weight:700}
   .badge.ok{background:#14532d; color:#86efac}
   .badge.bad{background:#7f1d1d; color:#fca5a5}
-  .badge.skip{background:#334155; color:#cbd5e1}
+  .badge.warn{background:#78350f; color:#fcd34d}
   footer.note{max-width:900px; margin:0 auto 120px; padding:0 16px; color:var(--muted); font-size:.8rem; text-align:center}
-  @media(min-width:640px){
-    .match-row{grid-template-columns:1.1fr 1fr; align-items:center}
-  }
 </style>
 </head>
 <body>
@@ -123,27 +239,64 @@
   </div>
 </header>
 
-<main id="quiz"></main>
+<!-- ============================================================
+     CONFIG SCREEN
+     ============================================================ -->
+<div id="configScreen">
+  <div class="config-box">
+    <h2>⚙️ Configura tu examen</h2>
+    <p class="sub">Elige cómo quieres responder antes de comenzar. Puedes reiniciar cuando quieras.</p>
+
+    <fieldset>
+      <legend>Orden de las preguntas</legend>
+      <label><input type="radio" name="order" value="original" checked> En orden original</label>
+      <label><input type="radio" name="order" value="random"> Al azar</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Cantidad de preguntas</legend>
+      <label><input type="radio" name="count" value="all" checked> Todas (<span id="totalCount">153</span>)</label>
+      <label><input type="radio" name="count" value="10"> Solo 10</label>
+      <label><input type="radio" name="count" value="20"> Solo 20</label>
+      <label><input type="radio" name="count" value="30"> Solo 30</label>
+      <label><input type="radio" name="count" value="50"> Solo 50</label>
+      <label><input type="radio" name="count" value="100"> Solo 100</label>
+      <label><input type="radio" name="count" value="custom"> Personalizado:
+        <input type="number" id="customCount" min="1" max="153" value="15" disabled>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Modo de comprobación</legend>
+      <label><input type="radio" name="check" value="end" checked> Calificar todo al final</label>
+      <label><input type="radio" name="check" value="instant"> Comprobar cada pregunta al momento (botón "Comprobar")</label>
+    </fieldset>
+
+    <button id="startExam">Comenzar examen 🚀</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     QUIZ / RESULTS
+     ============================================================ -->
+<main id="quiz" style="display:none"></main>
 <div id="results" class="results" style="display:none"></div>
 
-<nav class="pager" id="pager">
+<nav class="pager" id="pager" style="display:none">
   <button id="btnPrev" class="ghost">◀ Anterior</button>
   <span class="page-info" id="pageInfo"></span>
   <button id="btnNext" class="primary">Siguiente ▶</button>
 </nav>
 
 <footer class="note">
-  Nota: las preguntas que indican «Refer to the exhibit» muestran un marcador de imagen; consulta la imagen original del examen para responderlas.
+  Nota: las preguntas con «Refer to the exhibit» muestran la imagen `images/q&lt;id&gt;.png` si existe en la carpeta.
 </footer>
 
 <script>
 /* ============================================================
    BANCO DE PREGUNTAS
-   Tipos: single | multiple | matching | info
    ============================================================ */
 const QUIZ = [
-
-/* 1 */
 {id:1, type:'matching', q:'Match the type of ASA ACLs to the description. (Not all options are used.)',
  pairs:[
   {l:'extended access lists', r:'used to specify source and destination addresses and protocol, ports, or the ICMP type'},
@@ -151,8 +304,6 @@ const QUIZ = [
   {l:'standard access lists', r:'used to identify the destination IP addresses only'},
   {l:'EtherType access lists', r:'used only if the security appliance is running in transparent mode'}
  ]},
-
-/* 2 */
 {id:2, type:'single', q:'Which statement describes a difference between the Cisco ASA IOS CLI feature and the router IOS CLI feature?',
  options:[
   {t:'ASA uses the ? command whereas a router uses the help command to receive help on a brief description and the syntax of a command.'},
@@ -160,38 +311,30 @@ const QUIZ = [
   {t:'To complete a partially typed command, ASA uses the Ctrl+Tab key combination whereas a router uses the Tab key.'},
   {t:'To indicate the CLI EXEC mode, ASA uses the % symbol whereas a router uses the # symbol.'}
  ]},
-
-/* 3 */
 {id:3, type:'single', img:'Configuración AAA en ASA — opción "link3"',
  q:'Refer to the exhibit. A network administrator is configuring AAA implementation on an ASA device. What does the option link3 indicate?',
  options:[
   {t:'the network name where the AAA server resides'},
   {t:'the specific AAA server name'},
   {t:'the sequence of servers in the AAA server group'},
-  {t:'the interface name', c:true}
+  {t:'the interface name.', c:true}
  ]},
-
-/* 4 */
 {id:4, type:'single', q:'What provides both secure segmentation and threat defense in a Secure Data Center solution?',
  options:[
   {t:'Cisco Security Manager software'},
   {t:'AAA server'},
-  {t:'Adaptive Security Appliance', c:true},
+  {t:'Adaptive Security Appliance.', c:true},
   {t:'intrusion prevention system'}
  ]},
-
-/* 5 */
 {id:5, type:'multiple', choose:3, q:'What are the three core components of the Cisco Secure Data Center solution? (Choose three.)',
  options:[
   {t:'mesh network'},
-  {t:'secure segmentation', c:true},
+  {t:'secure segmentation.', c:true},
   {t:'visibility.', c:true},
-  {t:'threat defense', c:true},
+  {t:'threat defense.', c:true},
   {t:'servers'},
   {t:'infrastructure'}
  ]},
-
-/* 6 */
 {id:6, type:'multiple', choose:3, q:'What are three characteristics of ASA transparent mode? (Choose three.)',
  options:[
   {t:'This mode does not support VPNs, QoS, or DHCP Relay.', c:true},
@@ -201,17 +344,13 @@ const QUIZ = [
   {t:'In this mode the ASA is invisible to an attacker.', c:true},
   {t:'The interfaces of the ASA separate Layer 3 networks and require IP addresses in different subnets.'}
  ]},
-
-/* 7 */
 {id:7, type:'single', q:'What is needed to allow specific traffic that is sourced on the outside network of an ASA firewall to reach an internal network?',
  options:[
-  {t:'ACL', c:true},
+  {t:'ACL.', c:true},
   {t:'NAT'},
   {t:'dynamic routing protocols'},
   {t:'outside security zone level 0'}
  ]},
-
-/* 8 */
 {id:8, type:'single', q:'What will be the result of failed login attempts if the following command is entered into a router?\n\nlogin block-for 150 attempts 4 within 90',
  options:[
   {t:'All login attempts will be blocked for 150 seconds if there are 4 failed attempts within 90 seconds.', c:true},
@@ -219,48 +358,38 @@ const QUIZ = [
   {t:'All login attempts will be blocked for 1.5 hours if there are 4 failed attempts within 150 seconds.'},
   {t:'All login attempts will be blocked for 4 hours if there are 90 failed attempts within 150 seconds.'}
  ]},
-
-/* 9 */
 {id:9, type:'multiple', choose:2, q:'Which two tasks are associated with router hardening? (Choose two.)',
  options:[
   {t:'placing the router in a secure room'},
-  {t:'disabling unused ports and interfaces', c:true},
+  {t:'disabling unused ports and interfaces.', c:true},
   {t:'installing the maximum amount of memory possible'},
-  {t:'securing administrative Access', c:true},
+  {t:'securing administrative Access.', c:true},
   {t:'using uninterruptible power supplies'}
  ]},
-
-/* 10 */
 {id:10, type:'single', q:'Which threat protection capability is provided by Cisco ESA?',
  options:[
   {t:'web filtering'},
   {t:'cloud access security'},
-  {t:'spam protection', c:true},
+  {t:'spam protection.', c:true},
   {t:'Layer 4 traffic monitoring'}
  ]},
-
-/* 11 */
 {id:11, type:'multiple', choose:2, q:'What are two security measures used to protect endpoints in the borderless network? (Choose two.)',
  options:[
-  {t:'Denylisting', c:true},
+  {t:'Denylisting.', c:true},
   {t:'Snort IPS'},
-  {t:'DLP', c:true},
+  {t:'DLP.', c:true},
   {t:'DMZ'},
   {t:'rootkit'}
  ]},
-
-/* 12 */
 {id:12, type:'multiple', choose:3, q:'Which three types of traffic are allowed when the authentication port-control auto command has been issued and the client has not yet been authenticated? (Choose three.)',
  options:[
-  {t:'CDP', c:true},
+  {t:'CDP.', c:true},
   {t:'802.1Q'},
   {t:'IPsec'},
   {t:'TACACS+'},
-  {t:'STP', c:true},
-  {t:'EAPOL', c:true}
+  {t:'STP.', c:true},
+  {t:'EAPOL.', c:true}
  ]},
-
-/* 13 */
 {id:13, type:'single', q:'Which statement describes a characteristic of the IKE protocol?',
  options:[
   {t:'It uses UDP port 500 to exchange IKE information between the security gateways.', c:true},
@@ -268,36 +397,28 @@ const QUIZ = [
   {t:'It allows for the transmission of keys directly across a network.'},
   {t:'The purpose of IKE Phase 2 is to negotiate a security association between two IKE peers.'}
  ]},
-
-/* 14 */
 {id:14, type:'single', q:'Which action do IPsec peers take during the IKE Phase 2 exchange?',
  options:[
   {t:'exchange of DH keys'},
-  {t:'negotiation of IPsec policy', c:true},
+  {t:'negotiation of IPsec policy.', c:true},
   {t:'negotiation of IKE policy sets'},
   {t:'verification of peer identity'}
  ]},
-
-/* 15 */
 {id:15, type:'multiple', choose:2, q:'What are two hashing algorithms used with IPsec AH to guarantee authenticity? (Choose two.)',
  options:[
-  {t:'SHA', c:true},
+  {t:'SHA.', c:true},
   {t:'RSA'},
   {t:'DH'},
-  {t:'MD5', c:true},
+  {t:'MD5.', c:true},
   {t:'AES'}
  ]},
-
-/* 16 */
 {id:16, type:'single', q:'Which command raises the privilege level of the ping command to 7?',
  options:[
   {t:'user exec ping level 7'},
   {t:'authorization exec ping level 7'},
   {t:'accounting exec level 7 ping'},
-  {t:'privilege exec level 7 ping', c:true}
+  {t:'privilege exec level 7 ping.', c:true}
  ]},
-
-/* 17 */
 {id:17, type:'single', q:'What is a characteristic of a role-based CLI view of router configuration?',
  options:[
   {t:'A CLI view has a command hierarchy, with higher and lower views.'},
@@ -305,8 +426,6 @@ const QUIZ = [
   {t:'A single CLI view can be shared within multiple superviews.', c:true},
   {t:'Only a superview user can configure a new view and add or remove commands from the existing views.'}
  ]},
-
-/* 18 */
 {id:18, type:'single', q:'What is a limitation to using OOB management on a large enterprise network?',
  options:[
   {t:'Production traffic shares the network with management traffic.'},
@@ -314,8 +433,6 @@ const QUIZ = [
   {t:'OOB management requires the creation of VPNs.'},
   {t:'All devices appear to be attached to a single management network.', c:true}
  ]},
-
-/* 19 */
 {id:19, type:'single', img:'Salida del comando show ntp status',
  q:'Refer to the exhibit. A corporate network is using NTP to synchronize the time across devices. What can be determined from the displayed output?',
  options:[
@@ -324,8 +441,6 @@ const QUIZ = [
   {t:'The interface on Router03 that connects to the time sever has the IPv4 address 209.165.200.225.'},
   {t:'Router03 time is synchronized to a stratum 2 time server.'}
  ]},
-
-/* 20 */
 {id:20, type:'multiple', choose:2, img:'Mensaje syslog generado por el router',
  q:'Refer to the exhibit. Which two conclusions can be drawn from the syslog message that was generated by the router? (Choose two.)',
  options:[
@@ -335,18 +450,14 @@ const QUIZ = [
   {t:'This message is a level 5 notification message.', c:true},
   {t:'This message indicates that the interface should be replaced.'}
  ]},
-
-/* 21 */
 {id:21, type:'multiple', choose:2, q:'Which two types of hackers are typically classified as grey hat hackers? (Choose two.)',
  options:[
-  {t:'Hacktivists', c:true},
+  {t:'Hacktivists.', c:true},
   {t:'cyber criminals'},
-  {t:'vulnerability brokers', c:true},
+  {t:'vulnerability brokers.', c:true},
   {t:'script kiddies'},
   {t:'state-sponsored hackers'}
  ]},
-
-/* 22 */
 {id:22, type:'single', q:'When describing malware, what is a difference between a virus and a worm?',
  options:[
   {t:'A virus focuses on gaining privileged access to a device, whereas a worm does not.'},
@@ -354,17 +465,13 @@ const QUIZ = [
   {t:'A virus can be used to launch a DoS attack (but not a DDoS), but a worm can be used to launch both DoS and DDoS attacks.'},
   {t:'A virus can be used to deliver advertisements without user consent, whereas a worm cannot.'}
  ]},
-
-/* 23 */
 {id:23, type:'single', q:'Which type of packet is unable to be filtered by an outbound ACL?',
  options:[
   {t:'multicast packet'},
   {t:'ICMP packet'},
   {t:'broadcast packet'},
-  {t:'router-generated packet', c:true}
+  {t:'router-generated packet.', c:true}
  ]},
-
-/* 24 */
 {id:24, type:'single', q:'Consider the access list command applied outbound on a router serial interface.\n\naccess-list 100 deny icmp 192.168.10.0 0.0.0.255 any echo reply\n\nWhat is the effect of applying this access list command?',
  options:[
   {t:'The only traffic denied is echo-replies sourced from the 192.168.10.0/24 network. All other traffic is allowed.'},
@@ -372,54 +479,42 @@ const QUIZ = [
   {t:'No traffic will be allowed outbound on the serial interface.', c:true},
   {t:'Users on the 192.168.10.0/24 network are not allowed to transmit traffic to any other destination.'}
  ]},
-
-/* 25 */
 {id:25, type:'single', q:'Which command is used to activate an IPv6 ACL named ENG_ACL on an interface so that the router filters traffic prior to accessing the routing table?',
  options:[
   {t:'ipv6 access-class ENG_ACL in'},
   {t:'ipv6 traffic-filter ENG_ACL out'},
-  {t:'ipv6 traffic-filter ENG_ACL in', c:true},
+  {t:'ipv6 traffic-filter ENG_ACL in.', c:true},
   {t:'ipv6 access-class ENG_ACL out'}
  ]},
-
-/* 26 */
 {id:26, type:'single', q:'What technology has a function of using trusted third-party protocols to issue credentials that are accepted as an authoritative identity?',
  options:[
   {t:'digital signatures'},
   {t:'hashing algorithms'},
-  {t:'PKI certificates', c:true},
+  {t:'PKI certificates.', c:true},
   {t:'symmetric keys'}
  ]},
-
-/* 27 */
 {id:27, type:'multiple', choose:2, q:'What are two methods to maintain certificate revocation status? (Choose two.)',
  options:[
   {t:'subordinate CA'},
-  {t:'OCSP', c:true},
+  {t:'OCSP.', c:true},
   {t:'DNS'},
   {t:'LDAP'},
-  {t:'CRL', c:true}
+  {t:'CRL.', c:true}
  ]},
-
-/* 28 */
 {id:28, type:'single', q:'Which protocol is an IETF standard that defines the PKI digital certificate format?',
  options:[
   {t:'SSL/TLS'},
   {t:'X.500'},
   {t:'LDAP'},
-  {t:'X.509', c:true}
+  {t:'X.509.', c:true}
  ]},
-
-/* 29 */
 {id:29, type:'single', q:'A network administrator is configuring DAI on a switch. Which command should be used on the uplink interface that connects to a router?',
  options:[
-  {t:'ip arp inspection trust', c:true},
+  {t:'ip arp inspection trust.', c:true},
   {t:'ip dhcp snooping'},
   {t:'ip arp inspection vlan'},
   {t:'spanning-tree portfast'}
  ]},
-
-/* 30 */
 {id:30, type:'single', q:'What is the best way to prevent a VLAN hopping attack?',
  options:[
   {t:'Disable trunk negotiation for trunk ports and statically set nontrunk ports as access ports.', c:true},
@@ -427,17 +522,13 @@ const QUIZ = [
   {t:'Use VLAN 1 as the native VLAN on trunk ports.'},
   {t:'Use ISL encapsulation on all trunk links.'}
  ]},
-
-/* 31 */
 {id:31, type:'single', q:'What would be the primary reason an attacker would launch a MAC address overflow attack?',
  options:[
   {t:'so that the switch stops forwarding traffic'},
   {t:'so that legitimate hosts cannot obtain a MAC address'},
-  {t:'so that the attacker can see frames that are destined for other hosts', c:true},
+  {t:'so that the attacker can see frames that are destined for other hosts.', c:true},
   {t:'so that the attacker can execute arbitrary code on the switch'}
  ]},
-
-/* 32 */
 {id:32, type:'single', q:'What is the main difference between the implementation of IDS and IPS devices?',
  options:[
   {t:'An IDS can negatively impact the packet flow, whereas an IPS can not.'},
@@ -445,17 +536,13 @@ const QUIZ = [
   {t:'An IDS would allow malicious traffic to pass before it is addressed, whereas an IPS stops it immediately.', c:true},
   {t:'An IDS uses signature-based technology to detect malicious packets, whereas an IPS uses profile-based technology.'}
  ]},
-
-/* 33 */
 {id:33, type:'single', q:'Which attack is defined as an attempt to exploit software vulnerabilities that are unknown or undisclosed by the vendor?',
  options:[
-  {t:'zero-day', c:true},
+  {t:'zero-day.', c:true},
   {t:'Trojan horse'},
   {t:'brute-force'},
   {t:'man-in-the-middle'}
  ]},
-
-/* 34 */
 {id:34, type:'matching', q:'Match the network monitoring technology with the description.',
  pairs:[
   {l:'passively monitors network traffic', r:'IDS'},
@@ -463,48 +550,38 @@ const QUIZ = [
   {l:'a passive traffic splitting device implemented inline between a device of interest and the network', r:'TAP'},
   {l:'can perform a packet drop to stop the trigger packets', r:'IPS'}
  ]},
-
-/* 35 */
 {id:35, type:'multiple', choose:3, q:'What are the three signature levels provided by Snort IPS on the 4000 Series ISR? (Choose three.)',
  options:[
-  {t:'security', c:true},
+  {t:'security.', c:true},
   {t:'drop'},
   {t:'reject'},
-  {t:'connectivity', c:true},
+  {t:'connectivity.', c:true},
   {t:'inspect'},
-  {t:'balanced', c:true}
+  {t:'balanced.', c:true}
  ]},
-
-/* 36 */
 {id:36, type:'multiple', choose:3, q:'What are three attributes of IPS signatures? (Choose three.)',
  options:[
-  {t:'action', c:true},
+  {t:'action.', c:true},
   {t:'length'},
-  {t:'trigger', c:true},
-  {t:'type', c:true},
+  {t:'trigger.', c:true},
+  {t:'type.', c:true},
   {t:'depth'},
   {t:'function'}
  ]},
-
-/* 37 */
 {id:37, type:'matching', q:'Match each IPS signature trigger category with the description.',
  pairs:[
   {l:'pattern-based detection', r:'simplest triggering mechanism which searches for a specific and pre-defined atomic or composite pattern'},
   {l:'anomaly-based detection', r:'involves first defining a profile of what is considered normal network or host activity'},
   {l:'honey pot-based detection', r:'uses a decoy server to divert attacks away from production devices'}
  ]},
-
-/* 38 */
 {id:38, type:'multiple', choose:2, q:'Which two features are included by both TACACS+ and RADIUS protocols? (Choose two.)',
  options:[
   {t:'SIP support'},
-  {t:'password encryption', c:true},
+  {t:'password encryption.', c:true},
   {t:'802.1X support'},
   {t:'separate authentication and authorization processes'},
-  {t:'utilization of transport layer protocols', c:true}
+  {t:'utilization of transport layer protocols.', c:true}
  ]},
-
-/* 39 */
 {id:39, type:'single', q:'What function is provided by the RADIUS protocol?',
  options:[
   {t:'RADIUS provides encryption of the complete packet during transfer.'},
@@ -512,29 +589,23 @@ const QUIZ = [
   {t:'RADIUS provides separate ports for authorization and accounting.', c:true},
   {t:'RADIUS provides secure communication using TCP port 49.'}
  ]},
-
-/* 40 */
 {id:40, type:'multiple', choose:3, q:'What are three characteristics of the RADIUS protocol? (Choose three.)',
  options:[
   {t:'utilizes TCP port 49'},
-  {t:'uses UDP ports for authentication and accounting', c:true},
-  {t:'supports 802.1X and SIP', c:true},
+  {t:'uses UDP ports for authentication and accounting.', c:true},
+  {t:'supports 802.1X and SIP.', c:true},
   {t:'separates the authentication and authorization processes'},
   {t:'encrypts the entire body of the packet'},
-  {t:'is an open RFC standard AAA protocol', c:true}
+  {t:'is an open RFC standard AAA protocol.', c:true}
  ]},
-
-/* 41 */
 {id:41, type:'single', q:'Which zone-based policy firewall zone is system-defined and applies to traffic destined for the router or originating from the router?',
  options:[
   {t:'local zone'},
   {t:'inside zone'},
-  {t:'self zone', c:true},
+  {t:'self zone.', c:true},
   {t:'system zone'},
   {t:'outside zone'}
  ]},
-
-/* 42 */
 {id:42, type:'multiple', choose:2, q:'What are two benefits of using a ZPF rather than a Classic Firewall? (Choose two.)',
  options:[
   {t:'ZPF allows interfaces to be placed into zones for IP inspection.'},
@@ -543,8 +614,6 @@ const QUIZ = [
   {t:'ZPF policies are easy to read and troubleshoot.', c:true},
   {t:'With ZPF, the router will allow packets unless they are explicitly blocked.'}
  ]},
-
-/* 43 */
 {id:43, type:'matching', q:'Place the steps for configuring zone-based policy (ZPF) firewalls in order from first to last. (Not all options are used.)',
  pairs:[
   {l:'Create zones.', r:'1st'},
@@ -553,8 +622,6 @@ const QUIZ = [
   {l:'Apply policies.', r:'4th'},
   {l:'Assign zones to interfaces.', r:'5th'}
  ]},
-
-/* 44 */
 {id:44, type:'single', q:'How does a firewall handle traffic when it is originating from the private network and traveling to the DMZ network?',
  options:[
   {t:'The traffic is selectively denied based on service requirements.'},
@@ -562,54 +629,42 @@ const QUIZ = [
   {t:'The traffic is selectively permitted and inspected.'},
   {t:'The traffic is usually blocked.'}
  ]},
-
-/* 45 */
 {id:45, type:'multiple', choose:2, q:'Which two protocols generate connection information within a state table and are supported for stateful filtering? (Choose two.)',
  options:[
   {t:'ICMP'},
   {t:'UDP'},
   {t:'DHCP'},
-  {t:'TCP', c:true},
-  {t:'HTTP', c:true}
+  {t:'TCP.', c:true},
+  {t:'HTTP.', c:true}
  ]},
-
-/* 46 */
 {id:46, type:'single', q:'Which type of firewall is supported by most routers and is the easiest to implement?',
  options:[
   {t:'next generation firewall'},
-  {t:'stateless firewall', c:true},
+  {t:'stateless firewall.', c:true},
   {t:'stateful firewall'},
   {t:'proxy firewall'}
  ]},
-
-/* 47 */
 {id:47, type:'single', q:'What network testing tool would an administrator use to assess and validate system configurations against security policies and compliance standards?',
  options:[
-  {t:'Tripwire', c:true},
+  {t:'Tripwire.', c:true},
   {t:'L0phtcrack'},
   {t:'Nessus'},
   {t:'Metasploit'}
  ]},
-
-/* 48 */
 {id:48, type:'single', q:'What type of network security test can detect and report changes made to network systems?',
  options:[
   {t:'vulnerability scanning'},
   {t:'network scanning'},
-  {t:'integrity checking', c:true},
+  {t:'integrity checking.', c:true},
   {t:'penetration testing'}
  ]},
-
-/* 49 */
 {id:49, type:'single', q:'What network security testing tool has the ability to provide details on the source of suspicious network activity?',
  options:[
-  {t:'SIEM', c:true},
+  {t:'SIEM.', c:true},
   {t:'SuperScan'},
   {t:'Zenmap'},
   {t:'Tripwire'}
  ]},
-
-/* 50 */
 {id:50, type:'single', q:'How do modern cryptographers defend against brute-force attacks?',
  options:[
   {t:'Use statistical analysis to eliminate the most common encryption keys.'},
@@ -617,8 +672,6 @@ const QUIZ = [
   {t:'Use an algorithm that requires the attacker to have both ciphertext and plaintext to conduct a successful attack.'},
   {t:'Use frequency analysis to ensure that the most popular letters used in the language are not used in the cipher message.'}
  ]},
-
-/* 51 */
 {id:51, type:'single', q:'How does a Caesar cipher work on a message?',
  options:[
   {t:'Letters of the message are replaced by another letter that is a set number of places away in the alphabet.', c:true},
@@ -626,36 +679,28 @@ const QUIZ = [
   {t:'Letters of the message are rearranged based on a predetermined pattern.'},
   {t:'Words of the message are substituted based on a predetermined pattern.'}
  ]},
-
-/* 52 */
 {id:52, type:'single', q:'What is the main factor that ensures the security of encryption of modern algorithms?',
  options:[
   {t:'complexity of the hashing algorithm'},
   {t:'the use of 3DES over AES'},
-  {t:'secrecy of the keys', c:true},
+  {t:'secrecy of the keys.', c:true},
   {t:'secrecy of the algorithm'}
  ]},
-
-/* 53 */
 {id:53, type:'single', q:'What is the next step in the establishment of an IPsec VPN after IKE Phase 1 is complete?',
  options:[
   {t:'negotiation of the ISAKMP policy'},
-  {t:'negotiation of the IPsec SA policy', c:true},
+  {t:'negotiation of the IPsec SA policy.', c:true},
   {t:'detection of interesting traffic'},
   {t:'authentication of peers'}
  ]},
-
-/* 54 */
 {id:54, type:'single', img:'Exhibit del marco IPsec (algoritmos)',
  q:'Refer to the exhibit. What algorithm will be used for providing confidentiality?',
  options:[
   {t:'RSA'},
   {t:'Diffie-Hellman'},
   {t:'DES'},
-  {t:'AES', c:true}
+  {t:'AES.', c:true}
  ]},
-
-/* 55 */
 {id:55, type:'single', q:'After issuing a show run command, an analyst notices the following command:\n\ncrypto ipsec transform-set MYSET esp-aes 256 esp-md5-hmac\n\nWhat is the purpose of this command?',
  options:[
   {t:'It establishes the set of encryption and hashing algorithms used to secure the data sent through an IPsec tunnel.', c:true},
@@ -663,46 +708,36 @@ const QUIZ = [
   {t:'It establishes the criteria to force the IKE Phase 1 negotiations to begin.'},
   {t:'It indicates that IKE will be used to establish the IPsec tunnel for protecting the traffic.'}
  ]},
-
-/* 56 */
 {id:56, type:'single', q:'Which algorithm can ensure data integrity?',
  options:[
   {t:'RSA'},
   {t:'AES'},
-  {t:'MD5', c:true},
+  {t:'MD5.', c:true},
   {t:'PKI'}
  ]},
-
-/* 57 */
 {id:57, type:'multiple', choose:2, q:'A company implements a security policy that ensures that a file sent from the headquarters office to the branch office can only be opened with a predetermined code. This code is changed every day. Which two algorithms can be used to achieve this task? (Choose two.)',
  options:[
   {t:'HMAC'},
   {t:'MD5'},
-  {t:'3DES', c:true},
+  {t:'3DES.', c:true},
   {t:'SHA-1'},
-  {t:'AES', c:true}
+  {t:'AES.', c:true}
  ]},
-
-/* 58 */
 {id:58, type:'single', q:'A network technician has been asked to design a virtual private network between two branch routers. Which type of cryptographic key should be used in this scenario?',
  options:[
   {t:'hash key'},
-  {t:'symmetric key', c:true},
+  {t:'symmetric key.', c:true},
   {t:'asymmetric key'},
   {t:'digital signature'}
  ]},
-
-/* 59 */
 {id:59, type:'multiple', choose:2, q:'Which two options can limit the information discovered from port scanning? (Choose two.)',
  options:[
-  {t:'intrusion prevention system', c:true},
-  {t:'firewall', c:true},
+  {t:'intrusion prevention system.', c:true},
+  {t:'firewall.', c:true},
   {t:'authentication'},
   {t:'passwords'},
   {t:'encryption'}
  ]},
-
-/* 60 */
 {id:60, type:'single', q:'An administrator discovers that a user is accessing a newly established website that may be detrimental to company security. What action should the administrator take first in terms of the security policy?',
  options:[
   {t:'Ask the user to stop immediately and inform the user that this constitutes grounds for dismissal.'},
@@ -710,8 +745,6 @@ const QUIZ = [
   {t:'Revise the AUP immediately and get all users to sign the updated AUP.', c:true},
   {t:'Immediately suspend the network privileges of the user.'}
  ]},
-
-/* 61 */
 {id:61, type:'multiple', choose:3, q:'If AAA is already enabled, which three CLI steps are required to configure a router with a specific view? (Choose three.)',
  options:[
   {t:'Create a superview using the parser view view-name command.'},
@@ -721,8 +754,6 @@ const QUIZ = [
   {t:'Assign a secret password to the view.', c:true},
   {t:'Assign commands to the view.', c:true}
  ]},
-
-/* 62 */
 {id:62, type:'single', img:'Salida del comando show — ACL con nombre',
  q:'Refer to the exhibit. A network administrator configures a named ACL on the router. Why is there no output displayed when the show command is issued?',
  options:[
@@ -731,58 +762,46 @@ const QUIZ = [
   {t:'The ACL has not been applied to an interface.'},
   {t:'No packets have matched the ACL statements yet.'}
  ]},
-
-/* 63 */
 {id:63, type:'multiple', choose:2, q:'ACLs are used primarily to filter traffic. What are two additional uses of ACLs? (Choose two.)',
  options:[
-  {t:'specifying internal hosts for NAT', c:true},
-  {t:'identifying traffic for QoS', c:true},
+  {t:'specifying internal hosts for NAT.', c:true},
+  {t:'identifying traffic for QoS.', c:true},
   {t:'specifying source addresses for authentication'},
   {t:'reorganizing traffic into VLANs'},
   {t:'filtering VTP packets'}
  ]},
-
-/* 64 */
 {id:64, type:'multiple', choose:2, q:'What two features are added in SNMPv3 to address the weaknesses of previous versions of SNMP? (Choose two.)',
  options:[
-  {t:'authentication', c:true},
+  {t:'authentication.', c:true},
   {t:'authorization with community string priority'},
   {t:'bulk MIB objects retrieval'},
   {t:'ACL management filtering'},
-  {t:'Encryption', c:true}
+  {t:'Encryption.', c:true}
  ]},
-
-/* 65 */
 {id:65, type:'single', q:'What network testing tool is used for password auditing and recovery?',
  options:[
   {t:'Nessus'},
   {t:'Metasploit'},
-  {t:'L0phtcrack', c:true},
+  {t:'L0phtcrack.', c:true},
   {t:'SuperScan'}
  ]},
-
-/* 66 */
 {id:66, type:'single', q:'Which type of firewall makes use of a server to connect to destination devices on behalf of clients?',
  options:[
   {t:'packet filtering firewall'},
-  {t:'proxy firewall', c:true},
+  {t:'proxy firewall.', c:true},
   {t:'stateless firewall'},
   {t:'stateful firewall'}
  ]},
-
-/* 67 */
 {id:67, type:'single', img:'Salida de show running-config object en un ASA 5506-X',
  q:'Refer to the exhibit. What will be displayed in the output of the show running-config object command after the exhibited configuration commands are entered on an ASA 5506-X?',
  options:[
   {t:'host 192.168.1.4'},
-  {t:'range 192.168.1.10 192.168.1.20', c:true},
+  {t:'range 192.168.1.10 192.168.1.20.', c:true},
   {t:'host 192.168.1.3, host 192.168.1.4, and range 192.168.1.10 192.168.1.20'},
   {t:'host 192.168.1.3'},
   {t:'host 192.168.1.3 and host 192.168.1.4'},
   {t:'host 192.168.1.4 and range 192.168.1.10 192.168.1.20'}
  ]},
-
-/* 68 */
 {id:68, type:'multiple', choose:3, img:'Salida de opciones DHCP en el ASA',
  q:'Refer to the exhibit. According to the command output, which three statements are true about the DHCP options entered on the ASA? (Choose three.)',
  options:[
@@ -793,8 +812,6 @@ const QUIZ = [
   {t:'The dhcpd auto-config outside command was issued to enable the DHCP server.'},
   {t:'The dhcpd enable inside command was issued to enable the DHCP client.'}
  ]},
-
-/* 69 */
 {id:69, type:'multiple', choose:2, q:'Which two statements describe the characteristics of symmetric algorithms? (Choose two.)',
  options:[
   {t:'They are commonly used with VPN traffic.', c:true},
@@ -803,36 +820,28 @@ const QUIZ = [
   {t:'They provide confidentiality, integrity, and availability.'},
   {t:'They are referred to as a pre-shared key or secret key.', c:true}
  ]},
-
-/* 70 */
 {id:70, type:'single', q:'A web server administrator is configuring access settings to require users to authenticate first before accessing certain web pages. Which requirement of information security is addressed through the configuration?',
  options:[
   {t:'availability'},
   {t:'integrity'},
   {t:'scalability'},
-  {t:'confidentiality', c:true}
+  {t:'confidentiality.', c:true}
  ]},
-
-/* 71 */
 {id:71, type:'single', q:'The use of 3DES within the IPsec framework is an example of which of the five IPsec building blocks?',
  options:[
   {t:'authentication'},
   {t:'nonrepudiation'},
   {t:'integrity'},
   {t:'Diffie-Hellman'},
-  {t:'Confidentiality', c:true}
+  {t:'Confidentiality.', c:true}
  ]},
-
-/* 72 */
 {id:72, type:'single', q:'What function is provided by Snort as part of the Security Onion?',
  options:[
-  {t:'to generate network intrusion alerts by the use of rules and signatures', c:true},
+  {t:'to generate network intrusion alerts by the use of rules and signatures.', c:true},
   {t:'to normalize logs from various NSM data logs so they can be represented, stored, and accessed through a common schema'},
   {t:'to display full-packet captures for analysis'},
   {t:'to view pcap transcripts generated by intrusion detection tools'}
  ]},
-
-/* 73 */
 {id:73, type:'multiple', choose:2, q:'What are two drawbacks to using HIPS? (Choose two.)',
  options:[
   {t:'With HIPS, the success or failure of an attack cannot be readily determined.'},
@@ -841,26 +850,20 @@ const QUIZ = [
   {t:'If the network traffic stream is encrypted, HIPS is unable to access unencrypted forms of the traffic.'},
   {t:'HIPS installations are vulnerable to fragmentation attacks or variable TTL attacks.'}
  ]},
-
-/* 74 */
 {id:74, type:'single', q:'In an AAA-enabled network, a user issues the configure terminal command from the privileged executive mode of operation. What AAA function is at work if this command is rejected?',
  options:[
-  {t:'Authorization', c:true},
+  {t:'Authorization.', c:true},
   {t:'authentication'},
   {t:'auditing'},
   {t:'accounting'}
  ]},
-
-/* 75 */
 {id:75, type:'single', q:'A company has a file server that shares a folder named Public. The network security policy specifies that the Public folder is assigned Read-Only rights to anyone who can log into the server while the Edit rights are assigned only to the network admin group. Which component is addressed in the AAA network service framework?',
  options:[
   {t:'automation'},
   {t:'accounting'},
   {t:'authentication'},
-  {t:'authorization', c:true}
+  {t:'authorization.', c:true}
  ]},
-
-/* 76 */
 {id:76, type:'single', q:'What is a characteristic of a DMZ zone?',
  options:[
   {t:'Traffic originating from the inside network going to the DMZ network is not permitted.'},
@@ -868,8 +871,6 @@ const QUIZ = [
   {t:'Traffic originating from the DMZ network going to the inside network is permitted.'},
   {t:'Traffic originating from the inside network going to the DMZ network is selectively permitted.'}
  ]},
-
-/* 77 */
 {id:77, type:'single', q:'Which measure can a security analyst take to perform effective security monitoring against network traffic encrypted by SSL technology?',
  options:[
   {t:'Use a Syslog server to capture network traffic.'},
@@ -877,8 +878,6 @@ const QUIZ = [
   {t:'Require remote access connections through IPsec VPN.'},
   {t:'Deploy a Cisco ASA.'}
  ]},
-
-/* 78 */
 {id:78, type:'single', img:'Configuración de port security en la interfaz Fa0/12 del switch S1',
  q:'Refer to the exhibit. Port security has been configured on the Fa 0/12 interface of switch S1. What action will occur when PC1 is attached to switch S1 with the applied configuration?',
  options:[
@@ -889,27 +888,21 @@ const QUIZ = [
   {t:'Frames from PC1 will be dropped, and there will be no log of the violation.'},
   {t:'Frames from PC1 will be dropped, and a log message will be created.'}
  ]},
-
-/* 79 */
 {id:79, type:'single', q:'What security countermeasure is effective for preventing CAM table overflow attacks?',
  options:[
   {t:'DHCP snooping'},
   {t:'Dynamic ARP Inspection'},
   {t:'IP source guard'},
-  {t:'port security', c:true}
+  {t:'port security.', c:true}
  ]},
-
-/* 80 */
 {id:80, type:'multiple', choose:2, q:'What are two examples of DoS attacks? (Choose two.)',
  options:[
   {t:'port scanning'},
   {t:'SQL injection'},
-  {t:'ping of death', c:true},
+  {t:'ping of death.', c:true},
   {t:'phishing'},
-  {t:'buffer overflow', c:true}
+  {t:'buffer overflow.', c:true}
  ]},
-
-/* 81 */
 {id:81, type:'single', q:'Which method is used to identify interesting traffic needed to create an IKE phase 1 tunnel?',
  options:[
   {t:'transform sets'},
@@ -917,8 +910,6 @@ const QUIZ = [
   {t:'hashing algorithms'},
   {t:'a security association'}
  ]},
-
-/* 82 */
 {id:82, type:'multiple', choose:2, q:'When the CLI is used to configure an ISR for a site-to-site VPN connection, which two items must be specified to enable a crypto map policy? (Choose two.)',
  options:[
   {t:'the hash'},
@@ -929,8 +920,6 @@ const QUIZ = [
   {t:'IP addresses on all active interfaces'},
   {t:'the IKE Phase 1 policy'}
  ]},
-
-/* 83 */
 {id:83, type:'single', q:'How does a firewall handle traffic when it is originating from the public network and traveling to the DMZ network?',
  options:[
   {t:'Traffic that is originating from the public network is inspected and selectively permitted when traveling to the DMZ network.', c:true},
@@ -938,8 +927,6 @@ const QUIZ = [
   {t:'Traffic that is originating from the public network is usually forwarded without inspection when traveling to the DMZ network.'},
   {t:'Traffic that is originating from the public network is usually blocked when traveling to the DMZ network.'}
  ]},
-
-/* 84 */
 {id:84, type:'single', q:'A client connects to a Web server. Which component of this HTTP connection is not examined by a stateful firewall?',
  options:[
   {t:'the source IP address of the client traffic'},
@@ -947,8 +934,6 @@ const QUIZ = [
   {t:'the actual contents of the HTTP connection', c:true},
   {t:'the source port number of the client traffic'}
  ]},
-
-/* 85 */
 {id:85, type:'single', q:'Which network monitoring technology uses VLANs to monitor traffic on remote switches?',
  options:[
   {t:'IPS'},
@@ -956,8 +941,6 @@ const QUIZ = [
   {t:'TAP'},
   {t:'RSPAN', c:true}
  ]},
-
-/* 86 */
 {id:86, type:'single', q:'Which rule action will cause Snort IPS to block and log a packet?',
  options:[
   {t:'log'},
@@ -965,8 +948,6 @@ const QUIZ = [
   {t:'alert'},
   {t:'Sdrop'}
  ]},
-
-/* 87 */
 {id:87, type:'single', q:'What is typically used to create a security trap in the data center facility?',
  options:[
   {t:'IDs, biometrics, and two access doors', c:true},
@@ -974,8 +955,6 @@ const QUIZ = [
   {t:'redundant authentication servers'},
   {t:'a server without all security patches applied'}
  ]},
-
-/* 88 */
 {id:88, type:'single', q:'A company is concerned with leaked and stolen corporate data on hard copies. Which data loss mitigation technique could help with this situation?',
  options:[
   {t:'strong PC security settings'},
@@ -983,8 +962,6 @@ const QUIZ = [
   {t:'shredding', c:true},
   {t:'encryption'}
  ]},
-
-/* 89 */
 {id:89, type:'single', q:'Upon completion of a network security course, a student decides to pursue a career in cryptanalysis. What job would the student be doing as a cryptanalyst?',
  options:[
   {t:'cracking code without access to the shared secret key', c:true},
@@ -992,8 +969,6 @@ const QUIZ = [
   {t:'making and breaking secret codes'},
   {t:'creating transposition and substitution ciphers'}
  ]},
-
-/* 90 */
 {id:90, type:'single', q:'What command is used on a switch to set the port access entity type so the interface acts only as an authenticator and will not respond to any messages meant for a supplicant?',
  options:[
   {t:'dot1x pae authenticator', c:true},
@@ -1001,8 +976,6 @@ const QUIZ = [
   {t:'aaa authentication dot1x default group radius'},
   {t:'dot1x system-auth-control'}
  ]},
-
-/* 91 */
 {id:91, type:'multiple', choose:2, q:'What are two disadvantages of using an IDS? (Choose two.)',
  options:[
   {t:'The IDS does not stop malicious traffic.', c:true},
@@ -1011,8 +984,6 @@ const QUIZ = [
   {t:'The IDS analyzes actual forwarded packets.'},
   {t:'The IDS requires other devices to respond to attacks.', c:true}
  ]},
-
-/* 92 */
 {id:92, type:'single', img:'Configuración de ip verify source en interfaces no confiables',
  q:'Refer to the exhibit. The ip verify source command is applied on untrusted interfaces. Which type of attack is mitigated by using this configuration?',
  options:[
@@ -1021,8 +992,6 @@ const QUIZ = [
   {t:'STP manipulation'},
   {t:'MAC and IP address spoofing', c:true}
  ]},
-
-/* 93 */
 {id:93, type:'single', q:'What ports can receive forwarded traffic from an isolated port that is part of a PVLAN?',
  options:[
   {t:'other isolated ports and community ports'},
@@ -1030,8 +999,6 @@ const QUIZ = [
   {t:'all other ports within the same community'},
   {t:'only isolated ports'}
  ]},
-
-/* 94 */
 {id:94, type:'single', q:'A user complains about being locked out of a device after too many unsuccessful AAA login attempts. What could be used by the network administrator to provide a secure authentication access method without locking a user out of a device?',
  options:[
   {t:'Use the login delay command for authentication attempts.', c:true},
@@ -1039,8 +1006,6 @@ const QUIZ = [
   {t:'Use the aaa local authentication attempts max-fail global configuration mode command with a higher number of acceptable failures.'},
   {t:'Use the none keyword when configuring the authentication method list.'}
  ]},
-
-/* 95 */
 {id:95, type:'multiple', choose:2, q:'What are two drawbacks in assigning user privilege levels on a Cisco router? (Choose two.)',
  options:[
   {t:'Only a root user can add or remove commands.'},
@@ -1049,8 +1014,6 @@ const QUIZ = [
   {t:'Commands from a lower level are always executable at a higher level.', c:true},
   {t:'AAA must be enabled.'}
  ]},
-
-/* 96 */
 {id:96, type:'single', img:'Salida de show crypto map en R1',
  q:'Refer to the exhibit. Which conclusion can be made from the show crypto map command output that is shown on R1?',
  options:[
@@ -1059,8 +1022,6 @@ const QUIZ = [
   {t:'There is a mismatch between the transform sets.'},
   {t:'The tunnel configuration was established and can be tested with extended pings.'}
  ]},
-
-/* 97 */
 {id:97, type:'multiple', choose:2, q:'What are two reasons to enable OSPF routing protocol authentication on a network? (Choose two.)',
  options:[
   {t:'to prevent data traffic from being redirected and then discarded', c:true},
@@ -1069,8 +1030,6 @@ const QUIZ = [
   {t:'to prevent redirection of data traffic to an insecure link', c:true},
   {t:'to ensure more efficient routing'}
  ]},
-
-/* 98 */
 {id:98, type:'multiple', choose:3, q:'Which three functions are provided by the syslog logging service? (Choose three.)',
  options:[
   {t:'gathering logging information', c:true},
@@ -1080,8 +1039,6 @@ const QUIZ = [
   {t:'distinguishing between information to be captured and information to be ignored', c:true},
   {t:'setting the size of the logging buffer'}
  ]},
-
-/* 99 */
 {id:99, type:'multiple', choose:2, q:'What two ICMPv6 message types must be permitted through IPv6 access control lists to allow resolution of Layer 3 addresses to Layer 2 MAC addresses? (Choose two.)',
  options:[
   {t:'neighbor solicitations', c:true},
@@ -1091,8 +1048,6 @@ const QUIZ = [
   {t:'router solicitations'},
   {t:'router advertisements'}
  ]},
-
-/* 100 */
 {id:100, type:'multiple', choose:3, q:'Which three services are provided through digital signatures? (Choose three.)',
  options:[
   {t:'accounting'},
@@ -1102,8 +1057,6 @@ const QUIZ = [
   {t:'integrity', c:true},
   {t:'encryption'}
  ]},
-
-/* 101 */
 {id:101, type:'single', q:'A technician is to document the current configurations of all network devices in a college, including those in off-site buildings. Which protocol would be best to use to securely access the network devices?',
  options:[
   {t:'FTP'},
@@ -1111,8 +1064,6 @@ const QUIZ = [
   {t:'SSH', c:true},
   {t:'Telnet'}
  ]},
-
-/* 102 */
 {id:102, type:'multiple', choose:3, q:'An administrator is trying to develop a BYOD security policy for employees that are bringing a wide range of devices to connect to the company network. Which three objectives must the BYOD security policy address? (Choose three.)',
  options:[
   {t:'All devices must be insured against liability if used to compromise the corporate network.'},
@@ -1122,8 +1073,6 @@ const QUIZ = [
   {t:'The level of access of employees when connecting to the corporate network must be defined.', c:true},
   {t:'All devices should be allowed to attach to the corporate network flawlessly.'}
  ]},
-
-/* 103 */
 {id:103, type:'single', q:'What is the function of the pass action on a Cisco IOS Zone-Based Policy Firewall?',
  options:[
   {t:'logging of rejected or dropped packets'},
@@ -1131,8 +1080,6 @@ const QUIZ = [
   {t:'tracking the state of connections between zones'},
   {t:'forwarding traffic from one zone to another', c:true}
  ]},
-
-/* 104 */
 {id:104, type:'single', img:'Niveles de seguridad de las interfaces en ASA1',
  q:'Refer to the exhibit. Based on the security levels of the interfaces on ASA1, what traffic will be allowed on the interfaces?',
  options:[
@@ -1141,8 +1088,6 @@ const QUIZ = [
   {t:'Traffic from the Internet can access both the DMZ and the LAN.'},
   {t:'Traffic from the LAN and DMZ can access the Internet.', c:true}
  ]},
-
-/* 105 */
 {id:105, type:'single', q:'What network testing tool can be used to identify network layer protocols running on a host?',
  options:[
   {t:'SIEM'},
@@ -1150,8 +1095,6 @@ const QUIZ = [
   {t:'L0phtcrack'},
   {t:'Tripwire'}
  ]},
-
-/* 106 */
 {id:106, type:'single', q:'In the implementation of security on multiple devices, how do ASA ACLs differ from Cisco IOS ACLs?',
  options:[
   {t:'Cisco IOS routers utilize both named and numbered ACLs and Cisco ASA devices utilize only numbered ACLs.'},
@@ -1159,8 +1102,6 @@ const QUIZ = [
   {t:'Cisco IOS ACLs are processed sequentially from the top down and Cisco ASA ACLs are not processed sequentially.'},
   {t:'Cisco IOS ACLs utilize an implicit deny all and Cisco ASA ACLs end with an implicit permit all.'}
  ]},
-
-/* 107 */
 {id:107, type:'single', q:'Which statement describes an important characteristic of a site-to-site VPN?',
  options:[
   {t:'It must be statically set up.', c:true},
@@ -1169,8 +1110,6 @@ const QUIZ = [
   {t:'After the initial connection is established, it can dynamically change connection information.'},
   {t:'It is commonly implemented over dialup and cable modem networks.'}
  ]},
-
-/* 108 */
 {id:108, type:'multiple', choose:2, q:'Which two options are security best practices that help mitigate BYOD risks? (Choose two.)',
  options:[
   {t:'Use paint that reflects wireless signals and glass that prevents the signals from going outside the building.'},
@@ -1180,8 +1119,6 @@ const QUIZ = [
   {t:'Decrease the wireless antenna gain level.'},
   {t:'Use wireless MAC address filtering.'}
  ]},
-
-/* 109 */
 {id:109, type:'single', img:'Configuración de AAA authentication en R1 (keyword single-connection)',
  q:'Refer to the exhibit. A network administrator configures AAA authentication on R1. Which statement describes the effect of the keyword single-connection in the configuration?',
  options:[
@@ -1190,8 +1127,6 @@ const QUIZ = [
   {t:'The TACACS+ server only accepts one successful try for a user to authenticate with it.'},
   {t:'R1 will open a separate connection to the TACACS server on a per source IP address basis for each authentication session.'}
  ]},
-
-/* 110 */
 {id:110, type:'single', q:'A recently created ACL is not working as expected. The admin determined that the ACL had been applied inbound on the interface and that was the incorrect direction. How should the admin fix this issue?',
  options:[
   {t:'Delete the original ACL and create a new ACL, applying it outbound on the interface.', c:true},
@@ -1199,8 +1134,6 @@ const QUIZ = [
   {t:'Fix the ACE statements so that it works as desired inbound on the interface.'},
   {t:'Remove the inbound association of the ACL on the interface and reapply it outbound.'}
  ]},
-
-/* 111 */
 {id:111, type:'single', q:'What characteristic of the Snort term-based subscriptions is true for both the community and the subscriber rule sets?',
  options:[
   {t:'Both have a 30-day delayed access to updated signatures.'},
@@ -1208,8 +1141,6 @@ const QUIZ = [
   {t:'Both are fully supported by Cisco and include Cisco customer support.'},
   {t:'Both offer threat protection against security threats.', c:true}
  ]},
-
-/* 112 */
 {id:112, type:'single', q:'A security analyst is configuring Snort IPS. The analyst has just downloaded and installed the Snort OVA file. What is the next step?',
  options:[
   {t:'Verify Snort IPS.'},
@@ -1217,8 +1148,6 @@ const QUIZ = [
   {t:'Enable IPS globally or on desired interfaces.'},
   {t:'Activate the virtual services.'}
  ]},
-
-/* 113 */
 {id:113, type:'single', q:'The security policy in a company specifies that employee workstations can initiate HTTP and HTTPS connections to outside websites and the return traffic is allowed. However, connections initiated from outside hosts are not allowed. Which parameter can be used in extended ACLs to meet this requirement?',
  options:[
   {t:'dscp'},
@@ -1226,8 +1155,6 @@ const QUIZ = [
   {t:'eq'},
   {t:'established', c:true}
  ]},
-
-/* 114 */
 {id:114, type:'multiple', choose:2, q:'A researcher is comparing the differences between a stateless firewall and a proxy firewall. Which two additional layers of the OSI model are inspected by a proxy firewall? (Choose two.)',
  options:[
   {t:'Layer 3'},
@@ -1236,17 +1163,14 @@ const QUIZ = [
   {t:'Layer 6'},
   {t:'Layer 7', c:true}
  ]},
-
-/* 115 */
-{id:115, type:'single', img:'Configuración VPN con PSK entre R1 y R2', q:'Refer to the exhibit. A network administrator is configuring a VPN between routers R1 and R2. Which commands would correctly configure a pre-shared key for the two routers?',
+{id:115, type:'single', img:'Configuración VPN con PSK entre R1 y R2',
+ q:'Refer to the exhibit. A network administrator is configuring a VPN between routers R1 and R2. Which commands would correctly configure a pre-shared key for the two routers?',
  options:[
   {t:'R1(config)# username R2 password 5tayout!\nR2(config)# username R1 password 5tayout!'},
   {t:'R1(config)# crypto isakmp key 5tayout! address 64.100.0.2\nR2(config)# crypto isakmp key 5tayout! address 64.100.0.1', c:true},
   {t:'R1(config)# crypto isakmp key 5tayout! hostname R1\nR2(config)# crypto isakmp key 5tayout! hostname R2'},
   {t:'R1(config-if)# ppp pap sent-username R1 password 5tayout!\nR2(config-if)# ppp pap sent-username R2 password 5tayout!'}
  ]},
-
-/* 116 */
 {id:116, type:'single', img:'Configuración de ZPF (zone-based policy firewall)',
  q:'Refer to the exhibit. Which statement is true about the effect of this Cisco IOS zone-based policy firewall configuration?',
  options:[
@@ -1256,8 +1180,6 @@ const QUIZ = [
   {t:'The firewall will automatically allow HTTP, HTTPS, and FTP traffic from g0/0 to s0/0/0 and will track the connections. Tracking the connection allows only return traffic to be permitted through the firewall in the opposite direction.', c:true},
   {t:'The firewall will automatically allow HTTP, HTTPS, and FTP traffic from g0/0 to s0/0/0, but will not track the state of connections. A corresponding policy must be applied to allow return traffic to be permitted through the firewall in the opposite direction.'}
  ]},
-
-/* 117 */
 {id:117, type:'single', q:'Which privilege level has the most access to the Cisco IOS?',
  options:[
   {t:'level 0'},
@@ -1266,8 +1188,6 @@ const QUIZ = [
   {t:'level 16'},
   {t:'level 1'}
  ]},
-
-/* 118 */
 {id:118, type:'single', img:'Configuración de NAT en un ASA',
  q:'Refer to the exhibit. A network administrator has configured NAT on an ASA device. What type of NAT is used?',
  options:[
@@ -1276,8 +1196,6 @@ const QUIZ = [
   {t:'bidirectional NAT'},
   {t:'outside NAT'}
  ]},
-
-/* 119 */
 {id:119, type:'single', q:'A network analyst is configuring a site-to-site IPsec VPN. The analyst has configured both the ISAKMP and IPsec policies. What is the next step?',
  options:[
   {t:'Configure the hash as SHA and the authentication as pre-shared.'},
@@ -1285,8 +1203,6 @@ const QUIZ = [
   {t:'Issue the show crypto ipsec sa command to verify the tunnel.'},
   {t:'Verify that the security feature is enabled in the IOS.'}
  ]},
-
-/* 120 */
 {id:120, type:'single', q:'When an inbound Internet-traffic ACL is being implemented, what should be included to prevent the spoofing of internal networks?',
  options:[
   {t:'ACEs to prevent traffic from private address spaces', c:true},
@@ -1295,13 +1211,9 @@ const QUIZ = [
   {t:'ACEs to prevent HTTP traffic'},
   {t:'ACEs to prevent SNMP traffic'}
  ]},
-
-/* 121 */
 {id:121, type:'info', img:'Match the security term to the appropriate description',
  q:'Match the security term to the appropriate description. (Not all options are used.)',
  note:'Esta pregunta depende de la imagen del exhibit original (términos y descripciones no incluidos en el archivo de texto).' },
-
-/* 122 */
 {id:122, type:'multiple', choose:2, q:'Which two types of attacks are examples of reconnaissance attacks? (Choose two.)',
  options:[
   {t:'brute force'},
@@ -1310,8 +1222,6 @@ const QUIZ = [
   {t:'man-in-the-middle'},
   {t:'SYN flood'}
  ]},
-
-/* 123 */
 {id:123, type:'single', q:'Which Cisco solution helps prevent ARP spoofing and ARP poisoning attacks?',
  options:[
   {t:'Dynamic ARP Inspection', c:true},
@@ -1319,8 +1229,6 @@ const QUIZ = [
   {t:'DHCP Snooping'},
   {t:'Port Security'}
  ]},
-
-/* 124 */
 {id:124, type:'single', q:'When the Cisco NAC appliance evaluates an incoming connection from a remote device against the defined network policies, what feature is being used?',
  options:[
   {t:'posture assessment', c:true},
@@ -1328,8 +1236,6 @@ const QUIZ = [
   {t:'authentication and authorization'},
   {t:'quarantining of noncompliant systems'}
  ]},
-
-/* 125 */
 {id:125, type:'multiple', choose:2, q:'Which two steps are required before SSH can be enabled on a Cisco router? (Choose two.)',
  options:[
   {t:'Give the router a host name and domain name.', c:true},
@@ -1338,8 +1244,6 @@ const QUIZ = [
   {t:'Set up an authentication server to handle incoming connection requests.'},
   {t:'Enable SSH on the physical interfaces where the incoming connection requests will be received.'}
  ]},
-
-/* 126 */
 {id:126, type:'single', q:'The network administrator for an e-commerce website requires a service that prevents customers from claiming that legitimate orders are fake. What service provides this type of guarantee?',
  options:[
   {t:'confidentiality'},
@@ -1347,13 +1251,9 @@ const QUIZ = [
   {t:'integrity'},
   {t:'nonrepudiation', c:true}
  ]},
-
-/* 127 */
 {id:127, type:'info', img:'Match the security technology with the description',
  q:'Match the security technology with the description.',
  note:'Esta pregunta depende de la imagen del exhibit original (tecnologías y descripciones no incluidos en el archivo de texto).' },
-
-/* 128 */
 {id:128, type:'single', q:'What functionality is provided by Cisco SPAN in a switched network?',
  options:[
   {t:'It mirrors traffic that passes through a switch port or VLAN to another port for traffic analysis.', c:true},
@@ -1363,8 +1263,6 @@ const QUIZ = [
   {t:'It inspects voice protocols to ensure that SIP, SCCP, H.323, and MGCP requests conform to voice standards.'},
   {t:'It mitigates MAC address overflow attacks.'}
  ]},
-
-/* 129 */
 {id:129, type:'multiple', choose:3, q:'Which three statements are generally considered to be best practices in the placement of ACLs? (Choose three.)',
  options:[
   {t:'Filter unwanted traffic before it travels onto a low-bandwidth link.', c:true},
@@ -1374,8 +1272,6 @@ const QUIZ = [
   {t:'Place extended ACLs close to the source IP address of the traffic.', c:true},
   {t:'For every inbound ACL placed on an interface, there should be a matching outbound ACL.'}
  ]},
-
-/* 130 */
 {id:130, type:'single', q:'What function is performed by the class maps configuration object in the Cisco modular policy framework?',
  options:[
   {t:'identifying interesting traffic', c:true},
@@ -1383,8 +1279,6 @@ const QUIZ = [
   {t:'applying a policy to interesting traffic'},
   {t:'restricting traffic through an interface'}
  ]},
-
-/* 131 */
 {id:131, type:'multiple', choose:3, q:'In an attempt to prevent network attacks, cyber analysts share unique identifiable attributes of known attacks with colleagues. What three types of attributes or indicators of compromise are helpful to share? (Choose three.)',
  options:[
   {t:'IP addresses of attack servers', c:true},
@@ -1394,8 +1288,6 @@ const QUIZ = [
   {t:'BIOS of attacking systems'},
   {t:'system ID of compromised systems'}
  ]},
-
-/* 132 */
 {id:132, type:'multiple', choose:2, q:'What two assurances does digital signing provide about code that is downloaded from the Internet? (Choose two.)',
  options:[
   {t:'The code is authentic and is actually sourced by the publisher.', c:true},
@@ -1404,8 +1296,6 @@ const QUIZ = [
   {t:'The code contains no viruses.'},
   {t:'The code was encrypted with both a private and public key.'}
  ]},
-
-/* 133 */
 {id:133, type:'single', img:'Exhibit del marco IPsec — intercambio de clave pública',
  q:'Refer to the exhibit. What algorithm is being used to provide public key exchange?',
  options:[
@@ -1414,8 +1304,6 @@ const QUIZ = [
   {t:'Diffie-Hellman', c:true},
   {t:'AES'}
  ]},
-
-/* 134 */
 {id:134, type:'multiple', choose:2, q:'Which two statements describe the use of asymmetric algorithms? (Choose two.)',
  options:[
   {t:'Public and private keys may be used interchangeably.'},
@@ -1424,8 +1312,6 @@ const QUIZ = [
   {t:'If a public key is used to encrypt the data, a private key must be used to decrypt the data.', c:true},
   {t:'If a private key is used to encrypt the data, a private key must be used to decrypt the data.'}
  ]},
-
-/* 135 */
 {id:135, type:'single', q:'Which statement is a feature of HMAC?',
  options:[
   {t:'HMAC uses a secret key that is only known to the sender and defeats man-in-the-middle attacks.'},
@@ -1433,8 +1319,6 @@ const QUIZ = [
   {t:'HMAC uses a secret key as input to the hash function, adding authentication to integrity assurance.', c:true},
   {t:'HMAC is based on the RSA hash function.'}
  ]},
-
-/* 136 */
 {id:136, type:'single', q:'What is the purpose of the webtype ACLs in an ASA?',
  options:[
   {t:'to inspect outbound traffic headed towards certain web sites'},
@@ -1442,8 +1326,6 @@ const QUIZ = [
   {t:'to monitor return traffic that is in response to web server requests that are initiated from the inside interface'},
   {t:'to filter traffic for clientless SSL VPN users', c:true}
  ]},
-
-/* 137 */
 {id:137, type:'multiple', choose:2, q:'Which two statements describe the effect of the access control list wildcard mask 0.0.0.15? (Choose two.)',
  options:[
   {t:'The first 28 bits of a supplied IP address will be matched.', c:true},
@@ -1453,8 +1335,6 @@ const QUIZ = [
   {t:'The last five bits of a supplied IP address will be ignored.'},
   {t:'The first 32 bits of a supplied IP address will be matched.'}
  ]},
-
-/* 138 */
 {id:138, type:'single', q:'Which type of firewall is the most common and allows or blocks traffic based on Layer 3, Layer 4, and Layer 5 information?',
  options:[
   {t:'stateless firewall'},
@@ -1462,8 +1342,6 @@ const QUIZ = [
   {t:'next generation firewall'},
   {t:'stateful firewall', c:true}
  ]},
-
-/* 139 */
 {id:139, type:'single', q:'Which protocol or measure should be used to mitigate the vulnerability of using FTP to transfer documents between a teleworker and the company file server?',
  options:[
   {t:'SCP', c:true},
@@ -1471,8 +1349,6 @@ const QUIZ = [
   {t:'ACLs on the file server'},
   {t:'out-of-band communication channel'}
  ]},
-
-/* 140 */
 {id:140, type:'single', img:'IPv6 access list LIMITED_ACCESS aplicada en S0/0/0 de R1',
  q:'Refer to the exhibit. The IPv6 access list LIMITED_ACCESS is applied on the S0/0/0 interface of R1 in the inbound direction. Which IPv6 packets from the ISP will be dropped by the ACL on R1?',
  options:[
@@ -1481,8 +1357,6 @@ const QUIZ = [
   {t:'packets that are destined to PC1 on port 80'},
   {t:'neighbor advertisements that are received from the ISP router'}
  ]},
-
-/* 141 */
 {id:141, type:'single', q:'What tool is available through the Cisco IOS CLI to initiate security audits and to make recommended configuration changes with or without administrator input?',
  options:[
   {t:'Control Plane Policing'},
@@ -1490,8 +1364,6 @@ const QUIZ = [
   {t:'Cisco ACS'},
   {t:'Simple Network Management Protocol'}
  ]},
-
-/* 142 */
 {id:142, type:'single', img:'Comandos crypto isakmp key en routers R1 y R2',
  q:'Refer to the exhibit. Which pair of crypto isakmp key commands would correctly configure PSK on the two routers?',
  options:[
@@ -1500,8 +1372,6 @@ const QUIZ = [
   {t:'R1(config)# crypto isakmp key cisco123 hostname R1\nR2(config)# crypto isakmp key cisco123 hostname R2'},
   {t:'R1(config)# crypto isakmp key cisco123 address 209.165.200.226\nR2(config)# crypto isakmp key secure address 209.165.200.227'}
  ]},
-
-/* 143 */
 {id:143, type:'multiple', choose:2, q:'Which two technologies provide enterprise-managed VPN solutions? (Choose two.)',
  options:[
   {t:'Layer 3 MPLS VPN'},
@@ -1510,8 +1380,6 @@ const QUIZ = [
   {t:'Layer 2 MPLS VPN'},
   {t:'remote access VPN', c:true}
  ]},
-
-/* 144 */
 {id:144, type:'multiple', choose:3, q:'What are the three components of an STP bridge ID? (Choose three.)',
  options:[
   {t:'the date and time that the switch was brought online'},
@@ -1521,8 +1389,6 @@ const QUIZ = [
   {t:'the bridge priority value', c:true},
   {t:'the IP address of the management VLAN'}
  ]},
-
-/* 145 */
 {id:145, type:'multiple', choose:2, q:'What are two differences between stateful and packet filtering firewalls? (Choose two.)',
  options:[
   {t:'A packet filtering firewall will prevent spoofing by determining whether packets belong to an existing connection while a stateful firewall follows pre-configured rule sets.'},
@@ -1531,8 +1397,6 @@ const QUIZ = [
   {t:'A stateful firewall will provide more logging information than a packet filtering firewall.', c:true},
   {t:'A statefull firewall will examine each packet individually while a packet filtering firewall observes the state of a connection.'}
  ]},
-
-/* 146 */
 {id:146, type:'single', q:'Which portion of the Snort IPS rule header identifies the destination port?\n\nalert tcp $HOME_NET any -> $EXTERNAL_NET $HTTP_PORTS',
  options:[
   {t:'any'},
@@ -1540,8 +1404,6 @@ const QUIZ = [
   {t:'$HOME_NET'},
   {t:'tcp'}
  ]},
-
-/* 147 */
 {id:147, type:'matching', q:'Match each SNMP operation to the corresponding description. (Not all options are used.)',
  pairs:[
   {l:'set-request', r:'storing a value in a specific variable'},
@@ -1549,8 +1411,6 @@ const QUIZ = [
   {l:'get-next-request', r:'sequentially searching tables to retrieve a value from a variable'},
   {l:'get-response', r:'replying to GET request and SET request messages that are sent by an NMS'}
  ]},
-
-/* 148 */
 {id:148, type:'single', q:'What port state is used by 802.1X if a workstation fails authorization?',
  options:[
   {t:'disabled'},
@@ -1558,16 +1418,12 @@ const QUIZ = [
   {t:'unauthorized', c:true},
   {t:'blocking'}
  ]},
-
-/* 149 */
 {id:149, type:'matching', q:'Match the ASA special hardware modules to the description.',
  pairs:[
   {l:'Advanced Inspection and Prevention (AIP) module', r:'supports advanced IPS capability'},
   {l:'Content Security and Control (CSC) module', r:'supports antimalware capabilities'},
   {l:'AIP-SSM and AIP-SSC modules', r:'support protection against tens of thousands of known exploits'}
  ]},
-
-/* 150 */
 {id:150, type:'multiple', choose:2, img:'ACLs en la interfaz G0/1 de R2',
  q:'Refer to the exhibit. Which two ACLs, if applied to the G0/1 interface of R2, would permit only the two LAN networks attached to R1 to access the network that connects to R2 G0/1 interface? (Choose two.)',
  options:[
@@ -1577,8 +1433,6 @@ const QUIZ = [
   {t:'access-list 2 permit host 192.168.10.9\naccess-list 2 permit host 192.168.10.69'},
   {t:'access-list 5 permit 192.168.10.0 0.0.0.63\naccess-list 5 permit 192.168.10.64 0.0.0.63', c:true}
  ]},
-
-/* 151 */
 {id:151, type:'multiple', choose:2, q:'Which two characteristics apply to role-based CLI access superviews? (Choose two.)',
  options:[
   {t:'A specific superview cannot have commands added to it directly.', c:true},
@@ -1587,8 +1441,6 @@ const QUIZ = [
   {t:'Deleting a superview deletes all associated CLI views.'},
   {t:'Users logged in to a superview can access all commands specified within the associated CLI views.', c:true}
  ]},
-
-/* 152 */
 {id:152, type:'matching', q:'Match the IPS alarm type to the description.',
  pairs:[
   {l:'true negative', r:'normal user traffic is not generating an alarm'},
@@ -1596,8 +1448,6 @@ const QUIZ = [
   {l:'true positive', r:'verified attack traffic is generating an alarm'},
   {l:'false negative', r:'attack traffic is not generating an alarm'}
  ]},
-
-/* 153 */
 {id:153, type:'multiple', choose:2, q:'What are two security features commonly found in a WAN design? (Choose two.)',
  options:[
   {t:'WPA2 for data encryption of all data between sites'},
@@ -1609,17 +1459,22 @@ const QUIZ = [
 ];
 
 /* ============================================================
-   ESTADO Y UTILIDADES
+   ESTADO
    ============================================================ */
 const state = {
-  answers: {},          // id -> respuesta
+  answers: {},
+  checked: {},
   page: 0,
-  pageSize: 20,
+  pageSize: 8,
   submitted: false,
-  matchingShuffles: {}, // id -> array de opciones derechas barajadas
-  scored: false
+  matchingShuffles: {},
+  examQuestions: [],
+  immediateMode: false,
+  configOrder: 'original',
+  configCount: 'all'
 };
 
+const $config = document.getElementById('configScreen');
 const $quiz = document.getElementById('quiz');
 const $results = document.getElementById('results');
 const $barFill = document.getElementById('barFill');
@@ -1628,31 +1483,39 @@ const $pageInfo = document.getElementById('pageInfo');
 const $btnPrev = document.getElementById('btnPrev');
 const $btnNext = document.getElementById('btnNext');
 const $pager = document.getElementById('pager');
+const SVGNS = 'http://www.w3.org/2000/svg';
 
+document.getElementById('totalCount').textContent = QUIZ.length;
+
+/* ============================================================
+   UTILIDADES
+   ============================================================ */
 function shuffle(arr){
   const a = arr.slice();
   for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
   return a;
 }
-
-function getScorable(){ return QUIZ.filter(q=>q.type!=='info'); }
-
-function totalPages(){ return Math.ceil(QUIZ.length / state.pageSize); }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function totalPages(){ return Math.ceil(state.examQuestions.length / state.pageSize); }
+function scorableTotal(){ return state.examQuestions.filter(q=>q.type!=='info').length; }
 
 function answeredCount(){
   let n = 0;
-  QUIZ.forEach(q=>{
+  state.examQuestions.forEach(q => {
     const a = state.answers[q.id];
-    if(q.type==='info') return;
-    if(q.type==='single'){ if(a!==undefined) n++; }
-    else if(q.type==='multiple'){ if(a && a.length) n++; }
-    else if(q.type==='matching'){ if(a && Object.keys(a).length === q.pairs.length) n++; }
+    if(q.type === 'info') return;
+    if(q.type === 'single'){ if(a !== undefined) n++; }
+    else if(q.type === 'multiple'){ if(a && a.length) n++; }
+    else if(q.type === 'matching'){
+      const connected = a ? Object.keys(a).length : 0;
+      if(connected === q.pairs.length) n++;
+    }
   });
   return n;
 }
 
 function updateHeader(){
-  const total = getScorable().length;
+  const total = scorableTotal();
   const done = answeredCount();
   const pct = total ? Math.round(done/total*100) : 0;
   $barFill.style.width = pct + '%';
@@ -1660,21 +1523,80 @@ function updateHeader(){
 }
 
 /* ============================================================
+   CONFIG
+   ============================================================ */
+const $customCount = document.getElementById('customCount');
+document.querySelectorAll('input[name="count"]').forEach(r => {
+  r.addEventListener('change', () => {
+    $customCount.disabled = (r.value !== 'custom' || !r.checked);
+  });
+});
+document.querySelector('input[name="count"][value="custom"]').addEventListener('change', function(){
+  if(this.checked) $customCount.disabled = false;
+});
+
+function buildExamQuestions(config){
+  let pool = QUIZ.slice();
+  if(config.count !== 'all'){
+    pool = pool.filter(q => q.type !== 'info');
+    let n = config.count === 'custom'
+      ? Math.max(1, Math.min(parseInt($customCount.value,10) || 10, pool.length))
+      : Math.min(parseInt(config.count,10), pool.length);
+    if(config.order === 'random') pool = shuffle(pool);
+    pool = pool.slice(0, n);
+  } else {
+    if(config.order === 'random') pool = shuffle(pool);
+  }
+  return pool;
+}
+
+document.getElementById('startExam').addEventListener('click', () => {
+  const order = document.querySelector('input[name="order"]:checked').value;
+  const count = document.querySelector('input[name="count"]:checked').value;
+  const check = document.querySelector('input[name="check"]:checked').value;
+
+  state.configOrder = order;
+  state.configCount = count;
+  state.immediateMode = (check === 'instant');
+  state.examQuestions = buildExamQuestions({ order, count });
+  state.answers = {};
+  state.checked = {};
+  state.matchingShuffles = {};
+  state.page = 0;
+  state.submitted = false;
+
+  $config.style.display = 'none';
+  render();
+});
+
+function showConfig(){
+  $config.style.display = 'flex';
+  $quiz.style.display = 'none';
+  $results.style.display = 'none';
+  $pager.style.display = 'none';
+  $barFill.style.width = '0%';
+  $barTxt.textContent = '0 / 0';
+}
+
+/* ============================================================
    RENDER
    ============================================================ */
 function render(){
   if(state.submitted){ renderResults(); return; }
+  if(!state.examQuestions.length){ showConfig(); return; }
+
+  $config.style.display = 'none';
   $quiz.style.display = 'block';
   $results.style.display = 'none';
   $pager.style.display = 'flex';
   $quiz.innerHTML = '';
 
   const start = state.page * state.pageSize;
-  const end = Math.min(start + state.pageSize, QUIZ.length);
+  const end = Math.min(start + state.pageSize, state.examQuestions.length);
   const frag = document.createDocumentFragment();
 
   for(let i=start;i<end;i++){
-    frag.appendChild(renderQuestion(QUIZ[i]));
+    frag.appendChild(renderQuestion(state.examQuestions[i]));
   }
   $quiz.appendChild(frag);
 
@@ -1690,7 +1612,6 @@ function renderQuestion(q){
   card.className = 'card';
   card.dataset.qid = q.id;
 
-  // Cabecera
   const head = document.createElement('div');
   head.className = 'q-head';
   head.innerHTML = `<div class="q-num">${q.id}</div><div class="q-text"></div>`;
@@ -1704,37 +1625,28 @@ function renderQuestion(q){
     card.appendChild(h);
   }
 
- if(q.img){
+  if(q.img){
     const ex = document.createElement('div');
     ex.className = 'exhibit';
-
-    // Ruta automática: images/q<id>.png  (por ejemplo, images/q3.png)
     const img = document.createElement('img');
     img.src = 'images/q' + q.id + '.png';
     img.alt = 'Exhibit pregunta ' + q.id;
-    img.style.cssText = 'max-width:100%;border-radius:10px;margin-top:8px;border:1px solid #3b82f6;display:block;margin-left:auto;margin-right:auto;';
-
-    // Si la imagen no existe → mostrar el texto descriptivo como antes
-    img.addEventListener('error', function(){
-        ex.innerHTML = '';
-        const ico = document.createElement('span');
-        ico.className = 'ico';
-        ico.textContent = '🖼️';
-        const b2 = document.createElement('b');
-        b2.textContent = 'Refer to the exhibit';
-        const br2 = document.createElement('br');
-        const sm = document.createElement('small');
-        sm.textContent = q.img;
-        ex.append(ico, b2, br2, sm);
+    img.style.display = 'none';
+    img.addEventListener('load', () => { img.style.display = 'block'; });
+    img.addEventListener('error', () => {
+      ex.innerHTML = '';
+      const ico = document.createElement('span'); ico.className = 'ico'; ico.textContent = '🖼️';
+      const b = document.createElement('b'); b.textContent = 'Refer to the exhibit';
+      const br = document.createElement('br');
+      const sm = document.createElement('small'); sm.textContent = q.img;
+      ex.append(ico, b, br, sm);
     });
-
-    const title = document.createElement('b');
-    title.textContent = 'Refer to the exhibit';
-    ex.append(title);
+    const title = document.createElement('b'); title.textContent = 'Refer to the exhibit';
+    ex.appendChild(title);
     ex.appendChild(document.createElement('br'));
     ex.appendChild(img);
     card.appendChild(ex);
-}
+  }
 
   if(q.type === 'single') renderSingle(q, card);
   else if(q.type === 'multiple') renderMultiple(q, card);
@@ -1742,22 +1654,40 @@ function renderQuestion(q){
   else if(q.type === 'info'){
     const n = document.createElement('div');
     n.className = 'feedback show bad';
+    n.style.display = 'block';
+    n.style.background = '#3a2a08';
+    n.style.border = '1px solid var(--warn)';
+    n.style.color = '#fcd34d';
+    n.style.padding = '11px 13px';
+    n.style.borderRadius = '11px';
+    n.style.marginTop = '12px';
+    n.style.fontSize = '.9rem';
     n.textContent = 'ℹ️ ' + (q.note || 'Pregunta informativa.');
     card.appendChild(n);
   }
   return card;
 }
 
+/* ---------- SINGLE ---------- */
 function renderSingle(q, card){
-  q.options.forEach((opt, idx)=>{
+  const checked = !!state.checked[q.id];
+  const correctIdx = q.options.findIndex(o => o.c);
+
+  q.options.forEach((opt, idx) => {
     const label = document.createElement('label');
     label.className = 'opt';
+    if(state.answers[q.id] === idx && !checked) label.classList.add('sel');
+    if(checked){
+      if(idx === correctIdx) label.classList.add('correct');
+      else if(state.answers[q.id] === idx) label.classList.add('wrong');
+    }
     const input = document.createElement('input');
     input.type = 'radio';
     input.name = 'q'+q.id;
     input.value = idx;
-    if(state.answers[q.id] === idx){ input.checked = true; label.classList.add('sel'); }
-    input.addEventListener('change', ()=>{
+    if(state.answers[q.id] === idx) input.checked = true;
+    if(checked) input.disabled = true;
+    input.addEventListener('change', () => {
       state.answers[q.id] = idx;
       card.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
       label.classList.add('sel');
@@ -1769,18 +1699,34 @@ function renderSingle(q, card){
     label.appendChild(span);
     card.appendChild(label);
   });
+
+  if(state.immediateMode){
+    if(checked) appendCheckResult(q, card);
+    else appendCheckButton(q, card);
+  }
 }
 
+/* ---------- MULTIPLE ---------- */
 function renderMultiple(q, card){
   if(!Array.isArray(state.answers[q.id])) state.answers[q.id] = [];
-  q.options.forEach((opt, idx)=>{
+  const checked = !!state.checked[q.id];
+  const correctSet = q.options.map((o,i)=>o.c?i:-1).filter(i=>i>=0);
+
+  q.options.forEach((opt, idx) => {
     const label = document.createElement('label');
     label.className = 'opt';
+    const isSel = state.answers[q.id].includes(idx);
+    if(isSel && !checked) label.classList.add('sel');
+    if(checked){
+      if(correctSet.includes(idx)) label.classList.add('correct');
+      else if(isSel) label.classList.add('wrong');
+    }
     const input = document.createElement('input');
     input.type = 'checkbox';
     input.value = idx;
-    if(state.answers[q.id].includes(idx)){ input.checked = true; label.classList.add('sel'); }
-    input.addEventListener('change', ()=>{
+    if(isSel) input.checked = true;
+    if(checked) input.disabled = true;
+    input.addEventListener('change', () => {
       const arr = state.answers[q.id];
       if(input.checked){ if(!arr.includes(idx)) arr.push(idx); }
       else { const p = arr.indexOf(idx); if(p>-1) arr.splice(p,1); }
@@ -1793,48 +1739,281 @@ function renderMultiple(q, card){
     label.appendChild(span);
     card.appendChild(label);
   });
+
+  if(state.immediateMode){
+    if(checked) appendCheckResult(q, card);
+    else appendCheckButton(q, card);
+  }
 }
 
+/* ---------- MATCHING (drag lines) ---------- */
 function renderMatching(q, card){
-  // Preparar opciones derechas barajadas
   if(!state.matchingShuffles[q.id]){
     state.matchingShuffles[q.id] = shuffle(q.pairs.map(p=>p.r));
   }
   const rights = state.matchingShuffles[q.id];
   if(!state.answers[q.id]) state.answers[q.id] = {};
 
-  q.pairs.forEach((pair, li)=>{
-    const row = document.createElement('div');
-    row.className = 'match-row';
-    const left = document.createElement('div');
-    left.className = 'left';
-    left.textContent = pair.l;
-    const sel = document.createElement('select');
-    sel.innerHTML = '<option value="">— Selecciona —</option>' +
-      rights.map(r=>`<option value="${escapeAttr(r)}">${escapeHtml(r)}</option>`).join('');
-    if(state.answers[q.id][li] !== undefined) sel.value = state.answers[q.id][li];
-    sel.addEventListener('change', ()=>{
-      state.answers[q.id][li] = sel.value;
-      updateHeader();
-    });
-    row.appendChild(left);
-    row.appendChild(sel);
-    card.appendChild(row);
+  const area = document.createElement('div');
+  area.className = 'matching-area';
+  area.dataset.qid = q.id;
+  if(state.checked[q.id]) area.classList.add('checked');
+
+  const svg = document.createElementNS(SVGNS, 'svg');
+  svg.classList.add('match-svg');
+  area.appendChild(svg);
+
+  const cols = document.createElement('div');
+  cols.className = 'match-columns';
+
+  const leftCol = document.createElement('div');
+  leftCol.className = 'match-col match-left';
+  q.pairs.forEach((pair, i) => {
+    const item = document.createElement('div');
+    item.className = 'match-item';
+    const txt = document.createElement('span');
+    txt.className = 'match-text';
+    txt.textContent = pair.l;
+    const anchor = document.createElement('span');
+    anchor.className = 'anchor';
+    anchor.dataset.side = 'left';
+    anchor.dataset.idx = i;
+    item.appendChild(txt);
+    item.appendChild(anchor);
+    leftCol.appendChild(item);
   });
+
+  const rightCol = document.createElement('div');
+  rightCol.className = 'match-col match-right';
+  rights.forEach((r, i) => {
+    const item = document.createElement('div');
+    item.className = 'match-item';
+    const anchor = document.createElement('span');
+    anchor.className = 'anchor';
+    anchor.dataset.side = 'right';
+    anchor.dataset.idx = i;
+    const txt = document.createElement('span');
+    txt.className = 'match-text';
+    txt.textContent = r;
+    item.appendChild(anchor);
+    item.appendChild(txt);
+    rightCol.appendChild(item);
+  });
+
+  cols.appendChild(leftCol);
+  cols.appendChild(rightCol);
+  area.appendChild(cols);
+  card.appendChild(area);
+
+  setupMatchingDrag(q, area, rights);
+
+  if(state.immediateMode){
+    if(state.checked[q.id]) appendCheckResult(q, card);
+    else appendCheckButton(q, card);
+  }
 }
 
-function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function escapeAttr(s){ return escapeHtml(s); }
+function setupMatchingDrag(q, area, rights){
+  const qid = q.id;
+  const svg = area.querySelector('.match-svg');
+  let activeDrag = null;
+
+  function getAnchorCenter(anchorEl){
+    const areaRect = area.getBoundingClientRect();
+    const r = anchorEl.getBoundingClientRect();
+    return { x: r.left + r.width/2 - areaRect.left, y: r.top + r.height/2 - areaRect.top };
+  }
+
+  function drawConnections(){
+    if(!area.isConnected) return;
+    svg.innerHTML = '';
+
+    const conns = state.answers[qid] || {};
+    const checked = !!state.checked[qid];
+
+    Object.keys(conns).forEach(leftIdxStr => {
+      const leftIdx = parseInt(leftIdxStr, 10);
+      const rightIdx = conns[leftIdxStr];
+      const leftAnchor = area.querySelector(`.anchor[data-side="left"][data-idx="${leftIdx}"]`);
+      const rightAnchor = area.querySelector(`.anchor[data-side="right"][data-idx="${rightIdx}"]`);
+      if(!leftAnchor || !rightAnchor) return;
+      const p1 = getAnchorCenter(leftAnchor);
+      const p2 = getAnchorCenter(rightAnchor);
+      const midX = (p1.x + p2.x) / 2;
+      const path = document.createElementNS(SVGNS, 'path');
+      path.setAttribute('d', `M ${p1.x} ${p1.y} C ${midX} ${p1.y}, ${midX} ${p2.y}, ${p2.x} ${p2.y}`);
+      let cls = 'match-line';
+      if(checked){
+        const isCorrect = rights[rightIdx] === q.pairs[leftIdx].r;
+        cls += isCorrect ? ' line-correct' : ' line-wrong';
+      }
+      path.setAttribute('class', cls);
+      svg.appendChild(path);
+    });
+
+    // If checked, show missing connections as dashed red
+    if(checked){
+      q.pairs.forEach((pair, li) => {
+        if(conns[li] !== undefined) return;
+        const correctRightIdx = rights.indexOf(pair.r);
+        if(correctRightIdx === -1) return;
+        const leftAnchor = area.querySelector(`.anchor[data-side="left"][data-idx="${li}"]`);
+        const rightAnchor = area.querySelector(`.anchor[data-side="right"][data-idx="${correctRightIdx}"]`);
+        if(!leftAnchor || !rightAnchor) return;
+        const p1 = getAnchorCenter(leftAnchor);
+        const p2 = getAnchorCenter(rightAnchor);
+        const path = document.createElementNS(SVGNS, 'path');
+        path.setAttribute('d', `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`);
+        path.setAttribute('class', 'match-line line-missing');
+        svg.appendChild(path);
+      });
+    }
+
+    // Update anchor states
+    area.querySelectorAll('.anchor').forEach(a => a.classList.remove('connected'));
+    Object.keys(conns).forEach(leftIdxStr => {
+      const leftIdx = parseInt(leftIdxStr, 10);
+      const rightIdx = conns[leftIdxStr];
+      area.querySelector(`.anchor[data-side="left"][data-idx="${leftIdx}"]`)?.classList.add('connected');
+      area.querySelector(`.anchor[data-side="right"][data-idx="${rightIdx}"]`)?.classList.add('connected');
+    });
+  }
+
+  function onPointerDown(e){
+    if(state.checked[qid]) return;
+    const anchor = e.target.closest('.anchor');
+    if(!anchor) return;
+    e.preventDefault();
+
+    activeDrag = {
+      side: anchor.dataset.side,
+      idx: parseInt(anchor.dataset.idx, 10),
+      hasMoved: false,
+      startX: e.clientX,
+      startY: e.clientY
+    };
+
+    const startPos = getAnchorCenter(anchor);
+    const tempLine = document.createElementNS(SVGNS, 'line');
+    tempLine.setAttribute('x1', startPos.x);
+    tempLine.setAttribute('y1', startPos.y);
+    tempLine.setAttribute('x2', startPos.x);
+    tempLine.setAttribute('y2', startPos.y);
+    tempLine.setAttribute('class', 'match-line match-line-temp');
+    svg.appendChild(tempLine);
+    activeDrag.tempLine = tempLine;
+
+    document.addEventListener('pointermove', onPointerMove);
+    document.addEventListener('pointerup', onPointerUp);
+    document.addEventListener('pointercancel', onPointerUp);
+  }
+
+  function onPointerMove(e){
+    if(!activeDrag) return;
+    const dx = e.clientX - activeDrag.startX;
+    const dy = e.clientY - activeDrag.startY;
+    if(Math.hypot(dx, dy) > 5) activeDrag.hasMoved = true;
+    if(!activeDrag.hasMoved) return;
+
+    const areaRect = area.getBoundingClientRect();
+    activeDrag.tempLine.setAttribute('x2', e.clientX - areaRect.left);
+    activeDrag.tempLine.setAttribute('y2', e.clientY - areaRect.top);
+
+    area.querySelectorAll('.anchor.hover').forEach(a => a.classList.remove('hover'));
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const hoverAnchor = el?.closest?.('.anchor');
+    if(hoverAnchor && hoverAnchor.dataset.side !== activeDrag.side){
+      hoverAnchor.classList.add('hover');
+    }
+  }
+
+  function onPointerUp(e){
+    if(!activeDrag) return;
+    document.removeEventListener('pointermove', onPointerMove);
+    document.removeEventListener('pointerup', onPointerUp);
+    document.removeEventListener('pointercancel', onPointerUp);
+    area.querySelectorAll('.anchor.hover').forEach(a => a.classList.remove('hover'));
+
+    const conns = state.answers[qid];
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const endAnchor = el?.closest?.('.anchor');
+
+    if(activeDrag.hasMoved){
+      if(endAnchor && endAnchor.dataset.side !== activeDrag.side){
+        const endIdx = parseInt(endAnchor.dataset.idx, 10);
+        if(activeDrag.side === 'left'){
+          Object.keys(conns).forEach(l => { if(conns[l] === endIdx) delete conns[l]; });
+          conns[activeDrag.idx] = endIdx;
+        } else {
+          Object.keys(conns).forEach(l => { if(conns[l] === activeDrag.idx) delete conns[l]; });
+          conns[endIdx] = activeDrag.idx;
+        }
+      }
+    } else {
+      // Tap: disconnect if connected
+      if(activeDrag.side === 'left'){
+        if(conns[activeDrag.idx] !== undefined) delete conns[activeDrag.idx];
+      } else {
+        Object.keys(conns).forEach(l => { if(conns[l] === activeDrag.idx) delete conns[l]; });
+      }
+    }
+
+    activeDrag.tempLine.remove();
+    activeDrag = null;
+    updateHeader();
+    drawConnections();
+  }
+
+  area.addEventListener('pointerdown', onPointerDown);
+
+  setTimeout(drawConnections, 0);
+  window.addEventListener('resize', drawConnections);
+}
+
+/* ---------- CHECK (immediate mode) ---------- */
+function appendCheckButton(q, card){
+  const btn = document.createElement('button');
+  btn.className = 'check-btn';
+  btn.textContent = '✔ Comprobar';
+  btn.addEventListener('click', () => {
+    state.checked[q.id] = true;
+    render();
+  });
+  card.appendChild(btn);
+}
+
+function appendCheckResult(q, card){
+  const res = gradeQuestion(q);
+  const badge = document.createElement('div');
+  if(res.partial === 1){
+    badge.className = 'check-result ok';
+    badge.textContent = '✅ Correcto';
+  } else if(res.partial > 0){
+    badge.className = 'check-result warn';
+    badge.textContent = `🟡 Parcial (${Math.round(res.partial*100)}%)`;
+  } else {
+    badge.className = 'check-result bad';
+    badge.textContent = '❌ Incorrecto';
+  }
+  card.appendChild(badge);
+
+  if(res.partial < 1){
+    const ca = document.createElement('div');
+    ca.className = 'check-correct';
+    ca.innerHTML = '<b>Respuesta correcta:</b> ' + escapeHtml(res.correctText);
+    card.appendChild(ca);
+  }
+}
 
 /* ============================================================
    NAVEGACIÓN
    ============================================================ */
-$btnPrev.addEventListener('click', ()=>{
+$btnPrev.addEventListener('click', () => {
   if(state.page > 0){ state.page--; render(); }
 });
-$btnNext.addEventListener('click', ()=>{
+$btnNext.addEventListener('click', () => {
   if(state.page < totalPages()-1){ state.page++; render(); }
-  else { state.submitted = true; state.scored = true; renderResults(); }
+  else { state.submitted = true; renderResults(); }
 });
 
 /* ============================================================
@@ -1842,53 +2021,72 @@ $btnNext.addEventListener('click', ()=>{
    ============================================================ */
 function gradeQuestion(q){
   const a = state.answers[q.id];
-  if(q.type==='single'){
-    const correct = q.options.findIndex(o=>o.c);
+  if(q.type === 'single'){
+    const correct = q.options.findIndex(o => o.c);
     const ok = a === correct;
-    return {ok, partial: ok?1:0, total:1, correctText: q.options[correct].t, userText: (a!==undefined? q.options[a].t : '(sin responder)')};
+    return {
+      ok, partial: ok ? 1 : 0, total: 1,
+      correctText: q.options[correct].t,
+      userText: (a !== undefined ? q.options[a].t : '(sin responder)')
+    };
   }
-  if(q.type==='multiple'){
+  if(q.type === 'multiple'){
     const correctSet = q.options.map((o,i)=>o.c?i:-1).filter(i=>i>=0).sort((x,y)=>x-y);
-    const userSet = (a||[]).slice().sort((x,y)=>x-y);
+    const userSet = (a || []).slice().sort((x,y)=>x-y);
     const ok = correctSet.length === userSet.length && correctSet.every((v,i)=>v===userSet[i]);
-    return {ok, partial: ok?1:0, total:1, correctText: correctSet.map(i=>q.options[i].t).join(' | '), userText: userSet.length? userSet.map(i=>q.options[i].t).join(' | ') : '(sin responder)'};
+    return {
+      ok, partial: ok ? 1 : 0, total: 1,
+      correctText: correctSet.map(i => q.options[i].t).join(' | '),
+      userText: userSet.length ? userSet.map(i => q.options[i].t).join(' | ') : '(sin responder)'
+    };
   }
-  if(q.type==='matching'){
+  if(q.type === 'matching'){
+    const rights = state.matchingShuffles[q.id] || [];
+    const conns = a || {};
     let hits = 0;
-    const details = q.pairs.map((p, li)=>{
-      const u = a && a[li];
-      const ok = u === p.r;
+    const details = q.pairs.map((p, li) => {
+      const ri = conns[li];
+      const userText = (ri !== undefined && rights[ri] !== undefined) ? rights[ri] : '(sin conectar)';
+      const ok = (ri !== undefined && rights[ri] === p.r);
       if(ok) hits++;
-      return {left:p.l, correct:p.r, user:u||'(sin responder)', ok};
+      return { left: p.l, correct: p.r, user: userText, ok };
     });
-    return {ok: hits===q.pairs.length, partial: hits/q.pairs.length, total:1, correctText: q.pairs.map(p=>`${p.l} → ${p.r}`).join(' | '), userText: details.map(d=>`${d.left} → ${d.user}`).join(' | '), details};
+    return {
+      ok: hits === q.pairs.length,
+      partial: hits / q.pairs.length,
+      total: 1,
+      correctText: q.pairs.map(p => `${p.l} → ${p.r}`).join(' | '),
+      userText: details.map(d => `${d.left} → ${d.user}`).join(' | '),
+      details
+    };
   }
-  return {ok:true, partial:0, total:0};
+  return { ok: true, partial: 0, total: 0 };
 }
 
 function renderResults(){
   $quiz.style.display = 'none';
   $pager.style.display = 'none';
   $results.style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
 
   let points = 0, maxPoints = 0, correctQ = 0, partialQ = 0, wrongQ = 0;
   const review = [];
 
-  QUIZ.forEach(q=>{
-    if(q.type==='info') return;
+  state.examQuestions.forEach(q => {
+    if(q.type === 'info') return;
     maxPoints += 1;
     const g = gradeQuestion(q);
     points += g.partial;
     if(g.partial === 1) correctQ++;
     else if(g.partial > 0) partialQ++;
     else wrongQ++;
-    review.push({q, g});
+    review.push({ q, g });
   });
 
-  const pct = maxPoints ? Math.round(points/maxPoints*100) : 0;
-  const nota = (points/maxPoints*10).toFixed(2);
+  const pct = maxPoints ? Math.round(points / maxPoints * 100) : 0;
+  const nota = maxPoints ? (points / maxPoints * 10).toFixed(2) : '0.00';
 
-  let html = `
+  $results.innerHTML = `
     <div class="score-card">
       <div class="score-big">${pct}%</div>
       <div class="score-sub">${points.toFixed(2)} / ${maxPoints} puntos &nbsp;·&nbsp; Nota: ${nota}/10</div>
@@ -1898,35 +2096,37 @@ function renderResults(){
         ❌ Incorrectas: <b style="color:var(--bad)">${wrongQ}</b>
       </div>
       <div style="margin-top:18px">
-        <button class="primary" id="btnRestart">🔁 Reiniciar cuestionario</button>
+        <button class="primary" id="btnRestart">🔁 Nuevo examen</button>
         <button class="ghost" id="btnReview">📋 Ver revisión</button>
       </div>
     </div>
     <div id="reviewBox" style="display:none;margin-top:20px"></div>
   `;
-  $results.innerHTML = html;
 
-  document.getElementById('btnRestart').addEventListener('click', ()=>{
+  document.getElementById('btnRestart').addEventListener('click', () => {
     state.answers = {};
+    state.checked = {};
     state.page = 0;
     state.submitted = false;
-    state.scored = false;
     state.matchingShuffles = {};
-    renderResultsHide();
-    render();
+    state.examQuestions = [];
+    $results.innerHTML = '';
+    showConfig();
   });
 
-  document.getElementById('btnReview').addEventListener('click', ()=>{
+  document.getElementById('btnReview').addEventListener('click', () => {
     const box = document.getElementById('reviewBox');
-    if(box.style.display === 'block'){ box.style.display='none'; return; }
+    if(box.style.display === 'block'){ box.style.display = 'none'; return; }
     box.style.display = 'block';
-    box.innerHTML = review.map(({q,g}, i)=>{
-      const cls = g.partial===1 ? 'ok' : (g.partial>0 ? 'warn' : 'bad');
-      const badge = g.partial===1
+    box.innerHTML = review.map(({q, g}) => {
+      const cls = g.partial === 1 ? 'ok' : (g.partial > 0 ? 'warn' : 'bad');
+      const badge = g.partial === 1
         ? '<span class="badge ok">Correcta</span>'
-        : (g.partial>0 ? `<span class="badge" style="background:#78350f;color:#fcd34d">Parcial ${Math.round(g.partial*100)}%</span>` : '<span class="badge bad">Incorrecta</span>');
+        : (g.partial > 0
+            ? `<span class="badge warn">Parcial ${Math.round(g.partial*100)}%</span>`
+            : '<span class="badge bad">Incorrecta</span>');
       return `<div class="review-item ${cls}">
-        <div class="rq">#${q.id} ${escapeHtml(q.q.split('\n')[0]).slice(0,110)} ${badge}</div>
+        <div class="rq">#${q.id} ${escapeHtml(q.q.split('\n')[0]).slice(0,120)} ${badge}</div>
         <div class="ra"><b>Correcta:</b> ${escapeHtml(g.correctText)}</div>
         <div class="ra"><s>Tu respuesta:</s> ${escapeHtml(g.userText)}</div>
       </div>`;
@@ -1934,15 +2134,10 @@ function renderResults(){
   });
 }
 
-function renderResultsHide(){
-  $results.style.display = 'none';
-  $results.innerHTML = '';
-}
-
 /* ============================================================
    INICIO
    ============================================================ */
-render();
+showConfig();
 </script>
 </body>
 </html>
