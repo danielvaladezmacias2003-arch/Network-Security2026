@@ -1665,24 +1665,7 @@ document.getElementById('startExam').addEventListener('click', async () => {
 
   $config.style.display = 'none';
   render();
-});
-  const order = document.querySelector('input[name="order"]:checked').value;
-  const count = document.querySelector('input[name="count"]:checked').value;
-  const check = document.querySelector('input[name="check"]:checked').value;
-
-  state.configOrder = order;
-  state.configCount = count;
-  state.immediateMode = (check === 'instant');
-  state.examQuestions = buildExamQuestions({ order, count });
-  state.answers = {};
-  state.checked = {};
-  state.matchingShuffles = {};
-  state.page = 0;
-  state.submitted = false;
-
-  $config.style.display = 'none';
-  render();
-});
+}); //  ESTA ES LA LLAVE QUE TE ESTABA DANDO ERROR
 
 function showConfig(){
   $config.style.display = 'flex';
