@@ -238,30 +238,7 @@
     <small id="barTxt">0 / 0</small>
   </div>
 </header>
-  <!--  -->
-<div id="adminPanel" style="display:none; max-width:900px; margin:20px auto; padding:20px; background:var(--card); border:1px solid var(--line); border-radius:16px;">
-  <h2 style="color:var(--accent); margin-top:0;">🔒 Panel de Administrador</h2>
-  <p style="color:var(--muted);">Registro de visitantes únicos a tu cuestionario.</p>
-  
-  <div style="margin-bottom:15px; display:flex; gap:10px;">
-    <button id="btnRefreshAdmin" class="primary">🔄 Actualizar Lista</button>
-    <button id="btnClearAdmin" class="ghost" style="border-color:var(--bad); color:var(--bad);">🗑️ Borrar Historial</button>
-    <button id="btnCloseAdmin" class="ghost">❌ Cerrar Panel</button>
-  </div>
 
-  <table style="width:100%; border-collapse:collapse; text-align:left;">
-    <thead>
-      <tr style="border-bottom:2px solid var(--line);">
-        <th style="padding:10px;">#</th>
-        <th style="padding:10px;">Dirección IP</th>
-        <th style="padding:10px;">Fecha y Hora de Entrada</th>
-      </tr>
-    </thead>
-    <tbody id="adminTableBody">
-      <!-- Aquí se -->
-    </tbody>
-  </table>
-</div>
 
 <!-- ============================================================
      CONFIG SCREEN
@@ -2317,125 +2294,7 @@ function renderResults(){
   });
 }
 
-  /* ============================================================
-   SISTMA DE TREO Y PANEL DE ADSTRADOR
-   ============================================================ */
 
-// ⚠️ PEGA AQUÍ EL ENLACE QUE COPIASTE DE JSONBLOB EN EL PASO 1
-const API_URL = 'https://jsonblob.com/01a249bc-b471-7741-8bd5-c86e37e6c7c2/json';
-// Esta es 'admin123' codificado en Base64
-const ADMIN_PASSWORD_ENCODED = 'YWRtaW4xMjM='; 
-// SITA
-async function trackVisitor() {
-  try {
-    // Obtenemos la del usuario
-    const ipRes = await fetch('https://api.ipify.org?format=json');
-    const ipData = await ipRes.json();
-    const userIP = ipData.ip;
-
-    // Leemos la base de datos actual
-    const dbRes = await fetch(API_URL);
-    let data = await dbRes.json();
-    if (!Array.isArray(data)) data = [];
-
-    // Verificamistrada para no duplicar
-    const exists = data.some(entry => entry.ip === userIP);
-    
-    if (!exists) {
-      data.push({
-        ip: userIP,
-        date: new Date().toLocaleString('es-ES')
-      });
-
-      // Guardamos en la nube
-      await fetch(API_URL, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
-    }
-  } catch (e) {
-    console.log('Error al registrar visita:', e);
-  }
-}
-
-// 2. IRSTR AL CARGARINA
-trackVisitor();
-
-// 3. LÓGICA INISTRADOR
-async function openAdminPanel() {
-  // Ocultar la paación o examen
-  document.getElementById('configScreen').style.display = 'none';
-  document.getElementById('quiz').style.display = 'none';
-  document.getElementById('results').style.display = 'none';
-  document.getElementById('pager').style.display = 'none';
-  
-  // Mostrar el panel
-  document.getElementById('adminPanel').style.display = 'block';
-  
-  // Cargar datos
-  loadAdminData();
-}
-
-async function loadAdminData() {
-  const tbody = document.getElementById('adminTableBody');
-  tbody.innerHTML = '<tr><td colspan="3" style="padding:10px; color:var(--accent);">Cargando datos... ⏳</td></tr>';
-  
-  try {
-    const res = await fetch(API_URL);
-    let data = await res.json();
-    
-    tbody.innerHTML = '';
-    
-    if (!data || data.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="3" style="padding:10px; color:var(--muted);">No hay visitas registradas aún.</td></tr>';
-      return;
-    }
-
-    // Mostrar de la má más antigua
-    data.reverse().forEach((entry, i) => {
-      const tr = document.createElement('tr');
-      tr.style.borderBottom = '1px solid var(--line)';
-      tr.innerHTML = `
-        <td style="padding:10px; color:var(--muted);">${i + 1}</td>
-        <td style="padding:10px; font-family:monospace; color:var(--accent);">${entry.ip}</td>
-        <td style="padding:10px; color:var(--muted);">${entry.date}</td>
-      `;
-      tbody.appendChild(tr);
-    });
-  } catch (e) {
-    tbody.innerHTML = '<tr><td colspan="3" style="padding:10px; color:var(--bad);">Error de conexión con la base de datos.</td></tr>';
-  }
-}
-
-// Eventos de los botones del panel
-document.getElementById('btnRefreshAdmin').addEventListener('click', loadAdminData);
-
-document.getElementById('btnCloseAdmin').addEventListener('click', () => {
-  document.getElementById('adminPanel').style.display = 'none';
-  showConfig(); // Vuelve al inicio del examen
-});
-
-document.getElementById('btnClearAdmin').addEventListener('click', async () => {
-  if(confirm('¿Seguro que quieres borrar todo el historial de IPs?')) {
-    await fetch(API_URL, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify([])
-    });
-    loadAdminData();
-  }
-});
-
-// 4. DETÁMETRO #amin
-if (window.location.hash === '#panel_maestro_2024') {
-  const pass = prompt('🔒 Ingresa la contraseña de administrador:');
-if (btoa(pass) === ADMIN_PASSWORD_ENCODED) {
-    openAdminPanel();
-  } else {
-    alert('Contraseña incorrecta. Acceso denegado.');
-  }
-}
 /* ============================================================
    INICIO
    ============================================================ */
