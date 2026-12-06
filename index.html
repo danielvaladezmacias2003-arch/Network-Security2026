@@ -122,8 +122,8 @@
     position:absolute; inset:0; width:100%; height:100%;
     pointer-events:none; z-index:1; overflow:visible;
   }
-  .match-line{
-    stroke:var(--accent); stroke-width:3; fill:none;
+   .match-line{
+    stroke-width:3; fill:none;
     stroke-linecap:round; transition: stroke .2s;
   }
   .line-correct{stroke:var(--ok)!important}
@@ -141,34 +141,26 @@
     position:relative; display:flex; align-items:center; gap:8px;
     padding:10px 12px; border-radius:8px; background:var(--card2);
     border:1px solid var(--line); font-size:.9rem; line-height:1.35;
-    min-height:44px; transition:.15s;
+    min-height:44px; transition:.15s; cursor:pointer; /* Cursor de mano */
   }
-  .match-left .match-item{padding-right:24px}
-  .match-right .match-item{padding-left:24px}
-  .match-text{flex:1; word-break:break-word}
+  .match-item:hover {
+    border-color: var(--accent);
+    background: #e0f2fe; /* Azul muy claro al pasar el mouse */
+  }
+  .match-item.selected {
+    border-color: var(--warn);
+    background: #fef3c7; /* Amarillo claro al seleccionar */
+    box-shadow: 0 0 8px rgba(217,119,6,.3);
+  }
   
   .anchor{
     position:absolute; top:50%; transform:translateY(-50%);
     width:18px; height:18px; border-radius:50%;
     background:#fff; border:2px solid var(--accent);
-    cursor:pointer; z-index:3; transition:.2s;
+    z-index:3; transition:.2s; pointer-events:none; /* El clic pasa directo al recuadro */
   }
-  .match-left .anchor{right:-9px}
-  .match-right .anchor{left:-9px}
-  
-  .anchor:hover, .anchor.hover{
-    background:var(--accent);
-    transform:translateY(-50%) scale(1.15);
-  }
-  .anchor.selected{
-    background:var(--warn); border-color:var(--warn);
-    transform:translateY(-50%) scale(1.3);
-    box-shadow:0 0 10px rgba(217,119,6,.5);
-  }
-  .anchor.connected{
-    background:var(--accent); border-color:var(--accent);
-  }
-  .matching-area.checked .anchor{pointer-events:none; cursor:default}
+  /* Quitamos la selección antigua del puntito porque ahora se selecciona el recuadro entero */
+  .anchor.selected{ display: none; }
 
   /* ===== Check button & feedback ===== */
   .check-btn{
@@ -1925,13 +1917,18 @@ function renderMatching(q, card){
   q.pairs.forEach((pair, i) => {
     const item = document.createElement('div');
     item.className = 'match-item';
+    item.dataset.side = 'left';
+    item.dataset.idx = i;
+    
     const txt = document.createElement('span');
     txt.className = 'match-text';
     txt.textContent = pair.l;
+    
     const anchor = document.createElement('span');
     anchor.className = 'anchor';
     anchor.dataset.side = 'left';
     anchor.dataset.idx = i;
+    
     item.appendChild(txt);
     item.appendChild(anchor);
     leftCol.appendChild(item);
@@ -1942,13 +1939,18 @@ function renderMatching(q, card){
   rights.forEach((r, i) => {
     const item = document.createElement('div');
     item.className = 'match-item';
+    item.dataset.side = 'right';
+    item.dataset.idx = i;
+
     const anchor = document.createElement('span');
     anchor.className = 'anchor';
     anchor.dataset.side = 'right';
     anchor.dataset.idx = i;
+    
     const txt = document.createElement('span');
     txt.className = 'match-text';
     txt.textContent = r;
+    
     item.appendChild(anchor);
     item.appendChild(txt);
     rightCol.appendChild(item);
@@ -1970,7 +1972,7 @@ function renderMatching(q, card){
 function setupMatchingDrag(q, area, rights){
   const qid = q.id;
   const svg = area.querySelector('.match-svg');
-  let selectedAnchor = null; // { side, idx, el }
+  let selectedItem = null; // { side, idx, el }
 
   function getAnchorCenter(anchorEl){
     const areaRect = area.getBoundingClientRect();
@@ -1984,6 +1986,8 @@ function setupMatchingDrag(q, area, rights){
 
     const conns = state.answers[qid] || {};
     const checked = !!state.checked[qid];
+    // Paleta de colores: Azul, Naranja, Rojo, Verde, Morado, Teal
+    const colors = ['#0056b3', '#d97706', '#dc2626', '#16a34a', '#9333ea', '#0d9488'];
 
     Object.keys(conns).forEach(leftIdxStr => {
       const leftIdx = parseInt(leftIdxStr, 10);
@@ -2000,10 +2004,15 @@ function setupMatchingDrag(q, area, rights){
       path.setAttribute('d', `M ${p1.x} ${p1.y} C ${midX} ${p1.y}, ${midX} ${p2.y}, ${p2.x} ${p2.y}`);
       
       let cls = 'match-line';
+      
       if(checked){
         const isCorrect = rights[rightIdx] === q.pairs[leftIdx].r;
         cls += isCorrect ? ' line-correct' : ' line-wrong';
+      } else {
+        // Asigna un color diferente a cada línea dependiendo de su posición
+        path.setAttribute('stroke', colors[leftIdx % colors.length]);
       }
+      
       path.setAttribute('class', cls);
       svg.appendChild(path);
     });
@@ -2036,26 +2045,28 @@ function setupMatchingDrag(q, area, rights){
     });
   }
 
-  // LÓGICA DE CLIC A CLIC
+  // LÓGICA DE CLIC A CLIC EN EL RECUADRO COMPLETO
   area.addEventListener('click', (e) => {
     if(state.checked[qid]) return;
-    const anchor = e.target.closest('.anchor');
-    if(!anchor) return;
+    
+    // Detecta si el clic fue dentro de un recuadro completo
+    const item = e.target.closest('.match-item');
+    if(!item) return;
 
-    const side = anchor.dataset.side;
-    const idx = parseInt(anchor.dataset.idx, 10);
+    const side = item.dataset.side;
+    const idx = parseInt(item.dataset.idx, 10);
     const conns = state.answers[qid] || {};
 
     // Si hacemos clic en el mismo que ya estaba seleccionado, lo deseleccionamos
-    if(selectedAnchor && selectedAnchor.side === side && selectedAnchor.idx === idx) {
-      selectedAnchor.el.classList.remove('selected');
-      selectedAnchor = null;
+    if(selectedItem && selectedItem.side === side && selectedItem.idx === idx) {
+      selectedItem.el.classList.remove('selected');
+      selectedItem = null;
       return;
     }
 
     // Si no hay nada seleccionado, seleccionamos este
-    if(!selectedAnchor) {
-      // Si ya estaba conectado, lo desconectamos primero
+    if(!selectedItem) {
+      // Si ya estaba conectado, lo desconectamos
       if(side === 'left' && conns[idx] !== undefined) {
         delete conns[idx];
         drawConnections();
@@ -2063,15 +2074,15 @@ function setupMatchingDrag(q, area, rights){
         Object.keys(conns).forEach(l => { if(conns[l] === idx) delete conns[l]; });
         drawConnections();
       }
-      selectedAnchor = { side, idx, el: anchor };
-      anchor.classList.add('selected');
+      selectedItem = { side, idx, el: item };
+      item.classList.add('selected');
       return;
     }
 
     // Si hacemos clic en el lado opuesto, conectamos
-    if(selectedAnchor.side !== side) {
-      const leftIdx = side === 'left' ? idx : selectedAnchor.idx;
-      const rightIdx = side === 'right' ? idx : selectedAnchor.idx;
+    if(selectedItem.side !== side) {
+      const leftIdx = side === 'left' ? idx : selectedItem.idx;
+      const rightIdx = side === 'right' ? idx : selectedItem.idx;
       
       // Borrar conexiones previas de estos dos ítems para que no haya duplicados
       delete conns[leftIdx]; 
@@ -2079,16 +2090,16 @@ function setupMatchingDrag(q, area, rights){
       
       conns[leftIdx] = rightIdx;
       
-      selectedAnchor.el.classList.remove('selected');
-      selectedAnchor = null;
+      selectedItem.el.classList.remove('selected');
+      selectedItem = null;
       
       updateHeader();
       drawConnections();
     } else {
-      // Si hace clic en el mismo lado, cambia la selección
-      selectedAnchor.el.classList.remove('selected');
-      selectedAnchor = { side, idx, el: anchor };
-      anchor.classList.add('selected');
+      // Si hace clic en el mismo lado pero en otro recuadro, cambia la selección
+      selectedItem.el.classList.remove('selected');
+      selectedItem = { side, idx, el: item };
+      item.classList.add('selected');
     }
   });
 
