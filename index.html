@@ -137,19 +137,24 @@
   @media(min-width:900px){ .match-columns{gap:100px} }
   @media(max-width:600px){ .match-columns{gap:30px} }
   .match-col{display:flex; flex-direction:column; gap:12px}
-  .match-item{
-    position:relative; display:flex; align-items:center; gap:8px;
-    padding:10px 12px; border-radius:8px; background:var(--card2);
+    .match-item{
+    position:relative; display:flex; align-items:center;
+    padding:10px 16px; /* Ajustamos el espacio interno */
+    border-radius:8px; background:var(--card2);
     border:1px solid var(--line); font-size:.9rem; line-height:1.35;
-    min-height:44px; transition:.15s; cursor:pointer; /* Cursor de mano */
+    min-height:44px; transition:.15s; cursor:pointer; 
+    word-break: break-word;
   }
+  .match-left .match-item { padding-right: 28px; padding-left: 16px; }
+  .match-right .match-item { padding-left: 28px; padding-right: 16px; }
+
   .match-item:hover {
     border-color: var(--accent);
-    background: #e0f2fe; /* Azul muy claro al pasar el mouse */
+    background: #e0f2fe;
   }
   .match-item.selected {
     border-color: var(--warn);
-    background: #fef3c7; /* Amarillo claro al seleccionar */
+    background: #fef3c7;
     box-shadow: 0 0 8px rgba(217,119,6,.3);
   }
   
@@ -157,11 +162,14 @@
     position:absolute; top:50%; transform:translateY(-50%);
     width:18px; height:18px; border-radius:50%;
     background:#fff; border:2px solid var(--accent);
-    z-index:3; transition:.2s; pointer-events:none; /* El clic pasa directo al recuadro */
+    z-index:3; transition:.2s; pointer-events:none;
   }
-  /* Quitamos la selección antigua del puntito porque ahora se selecciona el recuadro entero */
+  /* Forzamos a que el círculo izquierdo esté a la derecha, y el derecho a la izquierda */
+  .match-left .anchor{ right:-10px; left: auto; }
+  .match-right .anchor{ left:-10px; right: auto; }
+  
   .anchor.selected{ display: none; }
-
+  .match-text { flex: 1; text-align: left; }
   /* ===== Check button & feedback ===== */
   .check-btn{
     display:block; margin:14px 0 0; padding:11px 20px;
@@ -1920,18 +1928,18 @@ function renderMatching(q, card){
     item.dataset.side = 'left';
     item.dataset.idx = i;
     
-    const txt = document.createElement('span');
-    txt.className = 'match-text';
-    txt.textContent = pair.l;
-    
-    const anchor = document.createElement('span');
-    anchor.className = 'anchor';
-    anchor.dataset.side = 'left';
-    anchor.dataset.idx = i;
-    
-    item.appendChild(txt);
-    item.appendChild(anchor);
-    leftCol.appendChild(item);
+              const anchor = document.createElement('span');
+            anchor.className = 'anchor';
+            anchor.dataset.side = 'left';
+            anchor.dataset.idx = i;
+
+            const txt = document.createElement('span');
+            txt.className = 'match-text';
+            txt.textContent = pair.l;
+            
+            item.appendChild(txt);
+            item.appendChild(anchor);
+            leftCol.appendChild(item);
   });
 
   const rightCol = document.createElement('div');
