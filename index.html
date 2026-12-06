@@ -1211,10 +1211,15 @@ const QUIZ = [
   {t:'ACEs to prevent HTTP traffic'},
   {t:'ACEs to prevent SNMP traffic'}
  ]},
-{id:121, type:'info', img:'Match the security term to the appropriate description',
- q:'Match the security term to the appropriate description. (Not all options are used.)',
- note:'Esta pregunta depende de la imagen del exhibit original (términos y descripciones no incluidos en el archivo de texto).' },
-{id:122, type:'multiple', choose:2, q:'Which two types of attacks are examples of reconnaissance attacks? (Choose two.)',
+{id:121, type:'matching', q:'Match the security term to the appropriate description. (Not all options are used.)',
+ pairs:[
+  {l:'vulnerability', r:'a weakness in the design of a system that can be exploited by a threat'},
+  {l:'exploit', r:'a mechanism that takes advantage of a vulnerability'},
+  {l:'assets', r:'the network equipment and confidential data owned by the organization'},
+  {l:'threat', r:'a potential danger to the data and network functionality of a company'},
+  {l:'mitigation', r:'the counter-measure to reduce the severity of a potential threat'}
+ ]},
+  {id:122, type:'multiple', choose:2, q:'Which two types of attacks are examples of reconnaissance attacks? (Choose two.)',
  options:[
   {t:'brute force'},
   {t:'port scan', c:true},
@@ -1251,10 +1256,13 @@ const QUIZ = [
   {t:'integrity'},
   {t:'nonrepudiation', c:true}
  ]},
-{id:127, type:'info', img:'Match the security technology with the description',
- q:'Match the security technology with the description.',
- note:'Esta pregunta depende de la imagen del exhibit original (tecnologías y descripciones no incluidos en el archivo de texto).' },
-{id:128, type:'single', q:'What functionality is provided by Cisco SPAN in a switched network?',
+{id:127, type:'matching', q:'Match the security technology with the description.',
+ pairs:[
+  {l:'digital certificates', r:'used to assure the authenticity and integrity of software code'},
+  {l:'digital signatures', r:'used to authenticate and verify that a user who is sending a message is who they claim to be'},
+  {l:'PKI', r:'used to support large-scale distribution and identification of public encryption keys'}
+ ]},
+  {id:128, type:'single', q:'What functionality is provided by Cisco SPAN in a switched network?',
  options:[
   {t:'It mirrors traffic that passes through a switch port or VLAN to another port for traffic analysis.', c:true},
   {t:'It prevents traffic on a LAN from being disrupted by a broadcast storm.'},
@@ -1420,9 +1428,9 @@ const QUIZ = [
  ]},
 {id:149, type:'matching', q:'Match the ASA special hardware modules to the description.',
  pairs:[
-  {l:'Advanced Inspection and Prevention (AIP) module', r:'supports advanced IPS capability'},
-  {l:'Content Security and Control (CSC) module', r:'supports antimalware capabilities'},
-  {l:'AIP-SSM and AIP-SSC modules', r:'support protection against tens of thousands of known exploits'}
+  {l:'Advanced Inspection and Prevention (AIP)', r:'support advanced IPS capability'},
+  {l:'Content Security and Control (CSC)', r:'support antimalware capabilities'},
+  {l:'Cisco Advanced Inspection and Prevention Security Services Module (AIP-SSM)', r:'support protection against tens of thousands of known exploits'}
  ]},
 {id:150, type:'multiple', choose:2, img:'ACLs en la interfaz G0/1 de R2',
  q:'Refer to the exhibit. Which two ACLs, if applied to the G0/1 interface of R2, would permit only the two LAN networks attached to R1 to access the network that connects to R2 G0/1 interface? (Choose two.)',
@@ -1455,6 +1463,12 @@ const QUIZ = [
   {t:'outside perimeter security including continuous video surveillance'},
   {t:'port security on all user-facing ports'},
   {t:'VPNs used by mobile workers between sites', c:true}
+ ]},
+  {id:154, type:'matching', q:'Match each IPS signature trigger category with the description.',
+ pairs:[
+  {l:'pattern-based detection', r:'simplest triggering mechanism which searches for a specific and pre-defined atomic or composite pattern'},
+  {l:'anomaly-based detection', r:'involves first defining a profile of what is considered normal network or host activity'},
+  {l:'policy-based detection', r:'requires an administrator to manually define behaviors that are suspicious based on historical analysis'}
  ]}
 ];
 
