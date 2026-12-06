@@ -1563,7 +1563,10 @@ document.querySelector('input[name="count"][value="custom"]').addEventListener('
 });
 
 function buildExamQuestions(config){
-  let pool = JSON.parse(JSON.stringify(QUIZ)); // 👈 Copia profunda
+  // 1. Hacemos la copia profunda para no alterar el banco original
+  let pool = JSON.parse(JSON.stringify(QUIZ)); 
+
+  // 2. Filtramos por cantidad si es necesario
   if(config.count !== 'all'){
     pool = pool.filter(q => q.type !== 'info');
     let n = config.count === 'custom'
@@ -1574,8 +1577,20 @@ function buildExamQuestions(config){
   } else {
     if(config.order === 'random') pool = shuffle(pool);
   }
+
+  // 3. MEZCLAMOS LAS RESPUESTAS DE CADA PREGUNTA
+  pool = pool.map(q => {
+    if(q.type === 'single' || q.type === 'multiple'){
+      if(q.options) q.options = shuffle(q.options); // Mezcla las opciones A, B, C, D
+    } else if(q.type === 'matching'){
+      if(q.pairs) q.pairs = shuffle(q.pairs); // Mezcla la columna izquierda de relación
+    }
+    return q;
+  });
+
   return pool;
 }
+  
 
 // --- FUNCIONES DE TRADUCCIÓN ---
 function hashString(str) {
