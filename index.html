@@ -271,6 +271,12 @@
       <label><input type="radio" name="check" value="end" checked> Calificar todo al final</label>
       <label><input type="radio" name="check" value="instant"> Comprobar cada pregunta al momento (botón "Comprobar")</label>
     </fieldset>
+        <fieldset>
+      <legend>Idioma del examen</legend>
+      <label><input type="checkbox" id="translateToggle"> Traducir preguntas al español (requiere conexión a internet)</label>
+    </fieldset>
+
+    <button id="startExam">Comenzar examen 🚀</button>
 
     <button id="startExam">Comenzar examen 🚀</button>
   </div>
@@ -1486,6 +1492,7 @@ const state = {
   immediateMode: false,
   configOrder: 'original',
   configCount: 'all'
+  translate: false // 👈 AGREGA ESTA LÍNEA
 };
 
 const $config = document.getElementById('configScreen');
@@ -1558,7 +1565,7 @@ document.querySelector('input[name="count"][value="custom"]').addEventListener('
 });
 
 function buildExamQuestions(config){
-  let pool = QUIZ.slice();
+  let pool = JSON.parse(JSON.stringify(QUIZ)); // 👈 Copia profunda
   if(config.count !== 'all'){
     pool = pool.filter(q => q.type !== 'info');
     let n = config.count === 'custom'
@@ -1572,7 +1579,93 @@ function buildExamQuestions(config){
   return pool;
 }
 
-document.getElementById('startExam').addEventListener('click', () => {
+// --- FUNCIONES DE TRADUCCIÓN ---
+function hashString(str) {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+    hash |= 0;
+  }
+  return 'trans_es_' + Math.abs(hash);
+}
+
+async function translateText(text) {
+  if (!text) return text;
+  const cacheKey = hashString(text);
+  const cached = localStorage.getItem(cacheKey);
+  if (cached) return cached;
+
+  try {
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=es&dt=t&q=${encodeURIComponent(text)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const translated = data[0].map(item => item[0]).join('');
+    localStorage.setItem(cacheKey, translated);
+    return translated;
+  } catch (e) {
+    console.warn('Error al traducir:', e);
+    return text; // Si falla, devuelve el texto en inglés
+  }
+}
+
+// --- EVENTO DE INICIO ---
+document.getElementById('startExam').addEventListener('click', async () => {
+  const btn = document.getElementById('startExam');
+  const originalText = btn.textContent;
+  
+  const order = document.querySelector('input[name="order"]:checked').value;
+  const count = document.querySelector('input[name="count"]:checked').value;
+  const check = document.querySelector('input[name="check"]:checked').value;
+  const wantTranslate = document.getElementById('translateToggle').checked;
+
+  state.configOrder = order;
+  state.configCount = count;
+  state.immediateMode = (check === 'instant');
+  state.translate = wantTranslate;
+  state.examQuestions = buildExamQuestions({ order, count });
+
+  // Si el usuario pidió traducir, hacemos el proceso antes de mostrar
+  if (state.translate) {
+    btn.textContent = 'Traduciendo al español... ⏳';
+    btn.disabled = true;
+
+    for (let q of state.examQuestions) {
+      if (q.type === 'info') continue; // Las informativas no se traducen
+      
+      q.q = await translateText(q.q);
+      
+      if (q.options) {
+        for (let opt of q.options) {
+          opt.t = await translateText(opt.t);
+        }
+      }
+      
+      if (q.pairs) {
+        for (let p of q.pairs) {
+          p.l = await translateText(p.l);
+          p.r = await translateText(p.r);
+        }
+      }
+      
+      // Traducir descripción de la imagen solo si es texto (no si es ruta de archivo)
+      if (q.img && !q.img.startsWith('images/')) {
+        q.img = await translateText(q.img);
+      }
+    }
+
+    btn.textContent = originalText;
+    btn.disabled = false;
+  }
+
+  state.answers = {};
+  state.checked = {};
+  state.matchingShuffles = {};
+  state.page = 0;
+  state.submitted = false;
+
+  $config.style.display = 'none';
+  render();
+});
   const order = document.querySelector('input[name="order"]:checked').value;
   const count = document.querySelector('input[name="count"]:checked').value;
   const check = document.querySelector('input[name="check"]:checked').value;
