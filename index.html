@@ -1521,6 +1521,14 @@ function updateHeader(){
   $barFill.style.width = pct + '%';
   $barTxt.textContent = done + ' / ' + total + ' respondidas';
 }
+  function rerenderQuestion(q){
+  const oldCard = $quiz.querySelector(`.card[data-qid="${q.id}"]`);
+  if(!oldCard) return;                       // la tarjeta no está en el DOM actual
+  const newCard = renderQuestion(q);         // reconstruye solo esta tarjeta
+  oldCard.replaceWith(newCard);              // la sustituye en el mismo sitio
+  updateHeader();                            // actualiza la barra de progreso
+  // ⚠️ SIN window.scrollTo → el usuario se queda donde estaba
+}
 
 /* ============================================================
    CONFIG
@@ -1711,6 +1719,8 @@ function renderMultiple(q, card){
   if(!Array.isArray(state.answers[q.id])) state.answers[q.id] = [];
   const checked = !!state.checked[q.id];
   const correctSet = q.options.map((o,i)=>o.c?i:-1).filter(i=>i>=0);
+  const maxAllowed = q.choose || q.options.length;
+  const entries = [];
 
   q.options.forEach((opt, idx) => {
     const label = document.createElement('label');
@@ -1726,26 +1736,58 @@ function renderMultiple(q, card){
     input.value = idx;
     if(isSel) input.checked = true;
     if(checked) input.disabled = true;
+
     input.addEventListener('change', () => {
       const arr = state.answers[q.id];
-      if(input.checked){ if(!arr.includes(idx)) arr.push(idx); }
-      else { const p = arr.indexOf(idx); if(p>-1) arr.splice(p,1); }
+      if(input.checked){
+        // Bloquear si ya se alcanzó el máximo permitido
+        if(arr.length >= maxAllowed){
+          input.checked = false;
+          label.classList.remove('sel');
+          return;
+        }
+        if(!arr.includes(idx)) arr.push(idx);
+      } else {
+        const p = arr.indexOf(idx);
+        if(p > -1) arr.splice(p, 1);
+      }
       label.classList.toggle('sel', input.checked);
+      refreshDisabled();
       updateHeader();
     });
+
     const span = document.createElement('span');
     span.textContent = opt.t;
     label.appendChild(input);
     label.appendChild(span);
     card.appendChild(label);
+    entries.push({input, label, idx});
   });
+
+  // Deshabilita las opciones no seleccionadas cuando ya se llegó al máximo
+  function refreshDisabled(){
+    if(checked) return;
+    const full = state.answers[q.id].length >= maxAllowed;
+    entries.forEach(({input, label, idx}) => {
+      const isSel = state.answers[q.id].includes(idx);
+      if(isSel){
+        input.disabled = false;
+        label.style.opacity = '1';
+        label.style.cursor = 'pointer';
+      } else {
+        input.disabled = full;
+        label.style.opacity = full ? '.45' : '1';
+        label.style.cursor = full ? 'not-allowed' : 'pointer';
+      }
+    });
+  }
+  refreshDisabled();
 
   if(state.immediateMode){
     if(checked) appendCheckResult(q, card);
     else appendCheckButton(q, card);
   }
 }
-
 /* ---------- MATCHING (drag lines) ---------- */
 function renderMatching(q, card){
   if(!state.matchingShuffles[q.id]){
@@ -1964,10 +2006,15 @@ function setupMatchingDrag(q, area, rights){
     drawConnections();
   }
 
-  area.addEventListener('pointerdown', onPointerDown);
+   area.addEventListener('pointerdown', onPointerDown);
 
   setTimeout(drawConnections, 0);
-  window.addEventListener('resize', drawConnections);
+  if(typeof ResizeObserver !== 'undefined'){
+    const ro = new ResizeObserver(() => { if(area.isConnected) drawConnections(); });
+    ro.observe(area);
+  } else {
+    window.addEventListener('resize', () => { if(area.isConnected) drawConnections(); });
+  }
 }
 
 /* ---------- CHECK (immediate mode) ---------- */
@@ -1977,7 +2024,7 @@ function appendCheckButton(q, card){
   btn.textContent = '✔ Comprobar';
   btn.addEventListener('click', () => {
     state.checked[q.id] = true;
-    render();
+    rerenderQuestion(q);   // 👈 re-renderiza SOLO esta tarjeta
   });
   card.appendChild(btn);
 }
