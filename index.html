@@ -2323,8 +2323,8 @@ function renderResults(){
 
 // ⚠️ PEGA AQUÍ EL ENLACE QUE COPIASTE DE JSONBLOB EN EL PASO 1
 const API_URL = 'https://jsonblob.com/01a249bc-b471-7741-8bd5-c86e37e6c7c2/json';
-const ADMIN_PASSWORD = 'Adm1n123'; // Pumbiar esta contraseña
-
+// Esta es 'admin123' codificado en Base64
+const ADMIN_PASSWORD_ENCODED = 'YWRtaW4xMjM='; 
 // SITA
 async function trackVisitor() {
   try {
@@ -2427,10 +2427,10 @@ document.getElementById('btnClearAdmin').addEventListener('click', async () => {
   }
 });
 
-// 4. DETECTAR SI EL ADMIN ENTRA A LA PÁGINA CON EL PARÁMETRO #admin
-if (window.location.hash === '#admin') {
+// 4. DETÁMETRO #amin
+if (window.location.hash === '#panel_maestro_2024') {
   const pass = prompt('🔒 Ingresa la contraseña de administrador:');
-  if (pass === ADMIN_PASSWORD) {
+if (btoa(pass) === ADMIN_PASSWORD_ENCODED) {
     openAdminPanel();
   } else {
     alert('Contraseña incorrecta. Acceso denegado.');
