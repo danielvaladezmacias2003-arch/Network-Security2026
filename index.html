@@ -282,6 +282,11 @@
       <label><input type="checkbox" id="translateToggle"> Traducir preguntas al español </label>
     </fieldset>
 
+        <fieldset>
+      <legend>Tipo de preguntas</legend>
+      <label><input type="checkbox" id="onlyMatchingToggle"> Solo responder preguntas de relación (Matching)</label>
+    </fieldset>
+
     <button id="startExam">Comenzar examen 🚀</button>
   </div>
 </div>
@@ -1569,12 +1574,19 @@ document.querySelector('input[name="count"][value="custom"]').addEventListener('
 });
 
 function buildExamQuestions(config){
-  // 1. Hacemos la copia profunda para no alterar el banco original
+  // 1. Copia profunda
   let pool = JSON.parse(JSON.stringify(QUIZ)); 
 
-  // 2. Filtramos por cantidad si es necesario
-  if(config.count !== 'all'){
+  // 2. FILTRAR POR TIPO DE PREGUNTA (NUEVO)
+  if (config.onlyMatching) {
+    pool = pool.filter(q => q.type === 'matching');
+  } else {
+    // Si no es solo matching, quitamos las de tipo info
     pool = pool.filter(q => q.type !== 'info');
+  }
+
+  // 3. Aplicar cantidad
+  if(config.count !== 'all'){
     let n = config.count === 'custom'
       ? Math.max(1, Math.min(parseInt($customCount.value,10) || 10, pool.length))
       : Math.min(parseInt(config.count,10), pool.length);
@@ -1584,19 +1596,18 @@ function buildExamQuestions(config){
     if(config.order === 'random') pool = shuffle(pool);
   }
 
-  // 3. MEZCLAMOS LAS RESPUESTAS DE CADA PREGUNTA
+  // 4. Mezclar respuestas
   pool = pool.map(q => {
     if(q.type === 'single' || q.type === 'multiple'){
-      if(q.options) q.options = shuffle(q.options); // Mezcla las opciones A, B, C, D
+      if(q.options) q.options = shuffle(q.options);
     } else if(q.type === 'matching'){
-      if(q.pairs) q.pairs = shuffle(q.pairs); // Mezcla la columna izquierda de relación
+      if(q.pairs) q.pairs = shuffle(q.pairs);
     }
     return q;
   });
 
   return pool;
 }
-  
 
 // --- FUNCIONES DE TRADUCCIÓN ---
 function hashString(str) {
@@ -1639,12 +1650,15 @@ document.getElementById('startExam').addEventListener('click', () => {
   const count = document.querySelector('input[name="count"]:checked').value;
   const check = document.querySelector('input[name="check"]:checked').value;
   const wantTranslate = document.getElementById('translateToggle').checked;
+  const onlyMatching = document.getElementById('onlyMatchingToggle').checked; // 👈 NUEVA LÍNEA
 
   state.configOrder = order;
   state.configCount = count;
   state.immediateMode = (check === 'instant');
   state.translate = wantTranslate;
-  state.examQuestions = buildExamQuestions({ order, count });
+  
+  // Pasamos la nueva opción a la función
+  state.examQuestions = buildExamQuestions({ order, count, onlyMatching }); // 👈 MODIFICADO
 
   state.answers = {};
   state.checked = {};
@@ -1653,7 +1667,7 @@ document.getElementById('startExam').addEventListener('click', () => {
   state.submitted = false;
 
   $config.style.display = 'none';
-  render(); // Arranca de inmediato
+  render(); 
 });
   
 function showConfig(){
@@ -2119,6 +2133,28 @@ function setupMatchingDrag(q, area, rights){
     window.addEventListener('resize', () => { if(area.isConnected) drawConnections(); });
   }
 }
+
+  function formatMatchingFeedback(details) {
+  let html = '<ul style="list-style:none; padding-left:0; margin:10px 0 0; font-size:0.9rem; display:flex; flex-direction:column; gap:8px;">';
+  details.forEach(d => {
+    if (d.ok) {
+      // Si acertó
+      html += `<li style="padding:8px 12px; background:#dcfce7; border-radius:6px; border-left:4px solid var(--ok);">
+        <b style="color:var(--ok);">✅ ${escapeHtml(d.left)}</b><br>
+        <span style="color:#166534; font-size:0.85rem;">→ ${escapeHtml(d.correct)}</span>
+      </li>`;
+    } else {
+      // Si falló
+      html += `<li style="padding:8px 12px; background:#fee2e2; border-radius:6px; border-left:4px solid var(--bad);">
+        <b style="color:var(--bad);">❌ ${escapeHtml(d.left)}</b><br>
+        <span style="color:#991b1b; text-decoration:line-through; font-size:0.85rem;">Tú pusiste: ${escapeHtml(d.user)}</span><br>
+        <span style="color:#166534; font-weight:bold; font-size:0.85rem;">Correcto: ${escapeHtml(d.correct)}</span>
+      </li>`;
+    }
+  });
+  html += '</ul>';
+  return html;
+}
   
 /* ---------- CHECK (immediate mode) ---------- */
 function appendCheckButton(q, card){
@@ -2150,7 +2186,15 @@ function appendCheckResult(q, card){
   if(res.partial < 1){
     const ca = document.createElement('div');
     ca.className = 'check-correct';
-    ca.innerHTML = '<b>Respuesta correcta:</b> ' + escapeHtml(res.correctText);
+    
+    // Si es pregunta de relación, mostramos la lista visual
+    if (q.type === 'matching' && res.details) {
+      ca.innerHTML = '<b style="display:block; margin-bottom:5px;">Detalle de la relación:</b>' + formatMatchingFeedback(res.details);
+      ca.style.background = '#fff'; // Fondo blanco para que resalten los colores
+    } else {
+      ca.innerHTML = '<b>Respuesta correcta:</b> ' + escapeHtml(res.correctText);
+    }
+    
     card.appendChild(ca);
   }
 }
@@ -2275,10 +2319,19 @@ function renderResults(){
         : (g.partial > 0
             ? `<span class="badge warn">Parcial ${Math.round(g.partial*100)}%</span>`
             : '<span class="badge bad">Incorrecta</span>');
+            let answersHtml = '';
+      if (q.type === 'matching' && g.details) {
+        answersHtml = formatMatchingFeedback(g.details);
+      } else {
+        answersHtml = `
+          <div class="ra"><b>Correcta:</b> ${escapeHtml(g.correctText)}</div>
+          <div class="ra"><s>Tu respuesta:</s> ${escapeHtml(g.userText)}</div>
+        `;
+      }
+
       return `<div class="review-item ${cls}">
         <div class="rq">#${q.id} ${escapeHtml(q.q.split('\n')[0]).slice(0,120)} ${badge}</div>
-        <div class="ra"><b>Correcta:</b> ${escapeHtml(g.correctText)}</div>
-        <div class="ra"><s>Tu respuesta:</s> ${escapeHtml(g.userText)}</div>
+        ${answersHtml}
       </div>`;
     }).join('');
   });
